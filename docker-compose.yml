@@ -122,7 +122,7 @@ services:
     profiles: [bundled-redis]
     logging: *logging
     <<: *security
-    image: redis:8.10-alpine
+    image: redis:8.12-alpine
     environment:
       REDISCLI_AUTH: ${REDIS_PASSWORD}  # lets the healthcheck authenticate
     # Redis holds the refresh-token allowlist and rate-limit counters, so
