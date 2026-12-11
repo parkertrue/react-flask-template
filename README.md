@@ -55,21 +55,19 @@ cd ../frontend
 npm install
 ```
 
-If you work with Claude Code, also create `temp/HANDOFF.md` (`temp/` is gitignored) for what is yours alone and would mean nothing to anyone else: how your machine differs (OS, shell quirks, tool versions), your servers and how to reach them, the current state (branch, last merge, test counts on `main`), and how you like to work. Issues never go there: every open issue is in `.claude/skills/_audit-shared/OPEN-ISSUES.md`. A start:
+If you work with Claude Code, also create `CLAUDE.local.md` at the repository's root (gitignored) for what is yours alone and would mean nothing to anyone else: your servers and how to reach them, the current state (branch, last merge, test counts on `main`), and how you like to work. Claude Code loads it at the start of every session, and `.worktreeinclude` copies it into each new worktree; update its State in the main checkout only. How your machine differs (OS, shell quirks) belongs in a rule of your own under `~/.claude/rules/`, which every repository on that machine loads. Issues never go there: every open issue is in `.claude/skills/_audit-shared/OPEN-ISSUES.md`. A start:
 
 ```markdown
-# Handoff
+# Local notes
 
-Read this, then `.claude/skills/_audit-shared/OPEN-ISSUES.md`, before
-starting.
+Read `.claude/skills/_audit-shared/OPEN-ISSUES.md` before starting.
 
 ## State
 ## How I work
-## This machine
 ## Servers
 ```
 
-A new chat then starts with *"Read temp/HANDOFF.md and let's continue."* Bring its State up to date before ending a session.
+Bring its State up to date before ending a session.
 
 ### Every Day
 
