@@ -36,7 +36,8 @@ export default function AccountPage() {
   const [askingLogoutAll, setAskingLogoutAll] = useState(false)
   const logoutAllButton = useRef<HTMLButtonElement>(null)
   // Refetched when the window regains focus: an email change completes in
-  // the tab its link opens, or on another device (DECISIONS.md, caching)
+  // the tab its link opens, or on another device (docs/decisions/frontend.md,
+  // "Caching")
   const { data: account, error: accountError } = useQuery({
     queryKey: ACCOUNT_QUERY_KEY, queryFn: getAccount, refetchOnWindowFocus: true,
   })
