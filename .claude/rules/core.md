@@ -43,6 +43,8 @@ npm run test:e2e      # Playwright against the dockerized stack (https://localho
 
 CI fails on any lint or type finding. Each lint rule and type setting has a planted case that proves it fires (`.github/scripts/check_lint_rules.py`, `src/__tests__/eslintRules.test.ts`, `src/__tests__/typescriptRules.test.ts`): add one with a new rule.
 
+Claude Code's hooks (`.claude/settings.json`, scripts in `.claude/hooks/`) run the same tools as you work: each edited file is linted with `--fix` and what is left is reported back; before a turn ends, `mypy` or `npm run typecheck` runs on the side with uncommitted changes and sends Claude back once on an error; and a Bash command naming `.env.prod`, `.env.deploy` or `privkey.pem`, running `deploy.sh`, or running `docker compose` on the production file asks first, even in auto mode. They skip a checkout without `./dev-setup.sh`'s tools. `.github/scripts/check_claude_hooks.sh` proves each on planted cases: run it after changing a hook.
+
 `./ci-local.sh` runs every CI job on the working tree (`--quick` skips the Docker stacks, `--smoke` adds both smoke jobs); it is the everyday check before pushing.
 
 Playwright reuses an E2E stack that is already running, even one built from older code: after changing app code, or after an interrupted run, take it down first (`docker compose --env-file .env.test -f docker-compose.test.yml --profile e2e down -v`, from the repository root).

@@ -78,6 +78,7 @@ lint_rules() { venv && cd backend && python ../.github/scripts/check_lint_rules.
 backend_unit() { venv && cd backend && ./run_tests.sh unit; }
 frontend_lint() { cd frontend && npm run lint; }
 frontend_types() { cd frontend && npm run typecheck; }
+claude_hooks() { bash .github/scripts/check_claude_hooks.sh; }
 frontend_unit() { cd frontend && npm run test:coverage; }
 
 # CI's Scaffold job, on a copy of the working tree: remove_examples.py
@@ -212,6 +213,7 @@ step 'Backend unit' backend_unit
 step 'Frontend lint' frontend_lint
 step 'Frontend types' frontend_types
 step 'Frontend unit' frontend_unit
+step 'Claude hooks (planted cases)' claude_hooks
 step 'Scaffold' scaffold
 step 'Compose files' compose_files
 step 'Workflows' workflow_checks
