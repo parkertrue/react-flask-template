@@ -54,7 +54,7 @@ services:
       - --innodb-redo-log-capacity=32M
 
   redis:
-    image: redis:8.10-alpine
+    image: redis:8.12-alpine
     security_opt:  # as db
       - no-new-privileges:true
     environment:
