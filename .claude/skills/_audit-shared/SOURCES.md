@@ -59,7 +59,7 @@ Ground rules when using these:
 - **Vite docs**: https://vite.dev (build, env variables, proxy)
 - **bulletproof-react**: https://github.com/alan2207/bulletproof-react
   Feature folders, one-way imports, API layer, testing. Here: `features/`
-  layout and the import direction rules in CLAUDE.md came from this.
+  layout and the import direction rules in `frontend/CLAUDE.md` came from this.
 - **TanStack Query docs**: https://tanstack.com/query/latest
   The app's data fetching and cache (`api/queryClient.ts`, a feature's hooks such as
   the template's `useNotes`).
@@ -117,7 +117,7 @@ Ground rules when using these:
 - **Alembic docs**: https://alembic.sqlalchemy.org (autogenerate limits, migration hygiene)
 - **Use The Index, Luke**: https://use-the-index-luke.com
   Indexing in plain language. Its "No Offset" page explains the keyset
-  pagination every growing list uses (CLAUDE.md, "Building a Feature").
+  pagination every growing list uses (`.claude/rules/feature-backend.md`).
 - **MySQL 8.4 Reference Manual**: https://dev.mysql.com/doc/refman/8.4/en/
   The Security chapter (general guidelines, account privileges, encrypted
   connections) covers TLS inside the Docker network and encryption at rest.
@@ -177,7 +177,7 @@ Ground rules when using these:
 - **pytest docs**: https://docs.pytest.org (fixtures, strict mode)
 - **Mutation testing**: mutmut (https://github.com/boxed/mutmut) for Python,
   Stryker (https://stryker-mutator.io) for JS. Automates the "break the code,
-  watch it fail" rule in CLAUDE.md, if manual checks stop scaling.
+  watch it fail" rule in `.claude/rules/tests.md`, if manual checks stop scaling.
 
 ## CI / supply chain
 
@@ -250,6 +250,6 @@ before citing: thresholds, deadlines and state laws change often.
 | `/audit-recovery` | MySQL Backup and Recovery chapter; Redis persistence; SRE book chapters on postmortems and data integrity |
 | `/audit-a11y` | WCAG 2.2 quick reference; WAI-ARIA APG |
 | `/audit-infra` (bottlenecks) | Use The Index, Luke; Gunicorn Design page; SQLAlchemy pooling |
-| `/audit-code`, `/audit-docs`, `/audit-scaffold` | CLAUDE.md (the spec) and the layer sections above |
+| `/audit-code`, `/audit-docs`, `/audit-scaffold` | The CLAUDE.md files and `.claude/rules/` (the spec) and the layer sections above |
 | `/audit-code` (imports, lint) | The installed version's docs for each dependency; Ruff rules; the Lint and Platform APIs entries; import-linter |
 | `/audit-legal` | The Legal section; CNIL GDPR Developer Guide first, then the CA AG CCPA pages, SPDX and choosealicense for licenses |
