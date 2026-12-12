@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(./run_tests.sh unit *)",
+      "Bash(./run_tests.sh integration *)",
+      "Bash(npm run *)",
+      "Bash(ruff check *)",
+      "Bash(mypy)",
+      "Bash(mypy *)",
+      "Bash(./ci-local.sh)",
+      "Bash(./ci-local.sh *)",
+      "Bash(./dev-setup.sh)",
+      "Bash(docker ps)",
+      "Bash(docker ps *)",
+      "Bash(gh issue view *)",
+      "Bash(gh issue list *)"
+    ],
+    "deny": [
+      "Read(./.env.prod)",
+      "Read(./.env.deploy)",
+      "Read(./nginx/certs/privkey.pem)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.sh\"" }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/lint-edited.sh\"" }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          { "type": "command", "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/typecheck-on-stop.sh\"" }
+        ]
+      }
+    ]
+  }
+}

@@ -57,6 +57,11 @@ jobs:
       - name: Lint rules
         run: python ../.github/scripts/check_lint_rules.py
 
+      # Claude Code's hooks (.claude/hooks/) still ask, fix, report and block
+      # on planted cases: the guard, and the backend's lint and type check
+      - name: Claude hooks
+        run: bash ../.github/scripts/check_claude_hooks.sh guard backend
+
       # The same command as locally: fails under the coverage floor in
       # backend/.coveragerc, in total or for any one package of app/
       - name: Run unit tests
@@ -89,6 +94,10 @@ jobs:
       # tsc, strict, over the app, its tests and its tooling (tsconfig.json)
       - name: Type check
         run: npm run typecheck
+
+      # Claude Code's hooks fix, report and block on planted frontend cases
+      - name: Claude hooks
+        run: bash ../.github/scripts/check_claude_hooks.sh frontend
 
       # Fails under the coverage thresholds in vite.config.ts
       - name: Run unit tests
