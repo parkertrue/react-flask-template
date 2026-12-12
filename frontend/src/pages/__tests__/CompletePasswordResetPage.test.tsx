@@ -9,6 +9,7 @@ import { storage } from '@/auth/storage'
 import { errorBody, httpError, linkToken } from '@/test/fixtures'
 import { renderRoutes, signIn } from '@/test/router'
 import { APP_NAME } from '@/appInfo'
+import { containing } from '@/test/text'
 
 vi.mock('@/auth/authService')
 
@@ -97,7 +98,7 @@ describe('CompletePasswordResetPage', () => {
     await user.click(submitButton())
 
     expect(field[name]()).toHaveAttribute('aria-invalid', 'true')
-    expect(field[name]()).toHaveAccessibleDescription(expect.stringContaining(message))
+    expect(field[name]()).toHaveAccessibleDescription(containing(message))
     expect(field[name]()).toHaveFocus()
     expect(completePasswordReset).not.toHaveBeenCalled()
   })
@@ -167,7 +168,7 @@ describe('CompletePasswordResetPage', () => {
 
       await waitFor(() => expect(field.password()).toHaveFocus())
       expect(field.password()).toHaveAttribute('aria-invalid', 'true')
-      expect(field.password()).toHaveAccessibleDescription(expect.stringContaining(message))
+      expect(field.password()).toHaveAccessibleDescription(containing(message))
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(submitButton()).toHaveAttribute('aria-disabled', 'false')
     })
