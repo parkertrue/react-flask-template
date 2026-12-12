@@ -10,7 +10,7 @@ context: fork
 First read `.claude/skills/_audit-shared/RULES.md` and follow it throughout.
 Then read `DECISIONS.md` from the same folder.
 
-**Documents:** `README.md`, `docs/*.md`, `CLAUDE.md`, `.env.prod.example`'s comments, and
+**Documents:** `README.md`, `docs/*.md`, every `CLAUDE.md` and `.claude/rules/*.md`, `.env.prod.example`'s comments, and
 the `.claude/skills/` files themselves. Every factual claim the skills make
 about the repo is in scope (paths, commands, CI triggers, tool usage, scan
 targets), since a wrong claim there makes an audit report a false result.

@@ -137,8 +137,8 @@ type gains those options.
 
 ## Rate limits
 
-**No per-IP quota on the whole API.** Only the auth and account routes CLAUDE.md
-lists under `auth/` have Flask limits; users sharing an address (offices,
+**No per-IP quota on the whole API.** Only the auth and account routes
+`backend/app/auth/CLAUDE.md` lists have Flask limits; users sharing an address (offices,
 carrier NAT) would lock each other out. nginx's per-IP `limit_req`/`limit_conn`
 on `/api` is the coarse backstop.
 
@@ -496,7 +496,7 @@ adds a public route, or adds a read costly enough to show in
 backdrop does not close it, and Tab from its last button passes through the
 browser's toolbar before wrapping back. Both are how `showModal()` behaves in
 every browser; overriding them means hand-written focus trapping and click
-handling, which CLAUDE.md's prefer-the-built-in rule argues against.
+handling, which `frontend/CLAUDE.md`'s prefer-the-built-in rule argues against.
 
 **Pasted text is cut to a field's limit without a message.** A limited text
 field uses the native `maxLength` (the notes example's, 256 characters), so
@@ -591,8 +591,7 @@ families) and changes between releases, so `extend-select` would turn on
 whatever the installed ruff defaults to. *Revisit when:* the repo chooses to
 adopt ruff's defaults.
 
-**No mutation-testing tool.** New tests are mutation-checked by hand (CLAUDE.md
-Test Architecture). *Revisit when:* the suites grow past what spot checks can
+**No mutation-testing tool.** New tests are mutation-checked by hand (`.claude/rules/tests.md`). *Revisit when:* the suites grow past what spot checks can
 cover; mutmut and Stryker are the candidates (SOURCES.md, Testing).
 
 **Dev keeps a debug toggle.** `.env.dev` turns Flask debug on; `FLASK_DEBUG=0

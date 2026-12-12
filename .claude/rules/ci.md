@@ -1,0 +1,9 @@
+---
+paths:
+  - ".github/**"
+  - "ci-local.sh"
+---
+
+# CI
+
+CI (`ci.yml`, every pull request to `main` and on demand, never a push to `main`, which the pull request's run already tested: DECISIONS.md) runs lint and the type checks, mypy and tsc (and, for ruff, mypy, ESLint and tsc, a planted case per rule), both unit suites, the Scaffold job, the compose files' checks, zizmor on the workflows and Dependabot config, hadolint on both Dockerfiles, ShellCheck on every tracked `*.sh` (the Workflows job, `-S warning`), the rendered nginx config (`nginx -T`, then gixy-ng) and a check that `LICENSE` exists; `integration-e2e.yml` runs the integration, Playwright, Platform smoke and Deploy smoke jobs on the same triggers and weekly (to catch drift in base images). `./ci-local.sh` runs every job of both on this machine, on the working tree as it is (`--quick` skips the Docker stacks, `--smoke` adds both smoke jobs), so changes are batched on a branch and pushed as one pull request once it passes. Since nothing runs after a merge, a pull request behind `main` gets `main` merged into it and passes `./ci-local.sh` before it is merged. Every job has a read-only token and a timeout, and actions are pinned to commit SHAs. CI also fails on trailing whitespace outside `*.md` and on a file without a final newline (`.editorconfig`; the Workflows job in `ci.yml`), and when README's list of status checks to require on `main` differs from the two workflows' job names (`.github/scripts/check_required_checks.py`, same job): add a new job to that sentence. The same job fails when the Python or Node version in the Dockerfiles, `lock_deps.sh` and the workflows' setup steps differ (`.github/scripts/check_versions.py`): Dependabot bumps neither, so change them together by hand. It also fails on a production build in README, any `CLAUDE.md`, `.claude/rules/` or `docs/` without `--pull` (`.github/scripts/check_build_pull.py`), which `deploy.sh` passes.

@@ -12,7 +12,7 @@ A ready-to-use starting point for a React + Flask + MySQL web app, with auth, te
 
 It ships with auth and a small **notes** feature (list, create, edit, delete) that shows one feature wired end to end, meant to be replaced by your real app: see [Starting a New App](#starting-a-new-app-from-this-template).
 
-More detail lives in [docs/deployment.md](docs/deployment.md) (running in production), [docs/personal-data.md](docs/personal-data.md) (what the app stores and the legal pages) and [CLAUDE.md](CLAUDE.md) (how the code is built).
+More detail lives in [docs/deployment.md](docs/deployment.md) (running in production), [docs/personal-data.md](docs/personal-data.md) (what the app stores and the legal pages) and [CLAUDE.md](CLAUDE.md), with the nested `CLAUDE.md` files and `.claude/rules/` it points to (how the code is built).
 
 ---
 
@@ -197,7 +197,7 @@ The app is at `https://<SERVER_NAME>`. On a server, deploy with `deploy.sh` inst
 - `frontend/src/components/layout/Navbar.tsx` and `frontend/src/pages/HomePage.tsx`: the links to it, and their tests
 - `AFTER_LOGIN_PATH` in `frontend/src/auth/GuestRoute.tsx`: where logging in leads
 
-A feature that calls another service (an API, a provider) follows [CLAUDE.md](CLAUDE.md)'s "Calling Another Server": where the client lives, its setting, its deadline, a cache, tests and the privacy notice.
+A feature that calls another service (an API, a provider) follows [`.claude/rules/calling-another-server.md`](.claude/rules/calling-another-server.md): where the client lives, its setting, its deadline, a cache, tests and the privacy notice.
 
 A feature's background jobs plug in through its own blueprint, as its data export does: `@job(<blueprint>)` on the function (`backend/app/utils/jobs.py`; sign-up's is in `backend/app/auth/routes.py`), queued from a route with `.send(...)`. Queue a job before committing when the job is the request's point; such a job must not read a row the request writes, which the worker cannot see until the commit (pass it the values it needs, or queue after the commit); when the write must stand on its own, queue after committing and catch and log `JobQueueUnavailable`, as the password reset does, or a Redis outage answers 503 with the row already saved and the user's retry saves it again. Its unit tests read what a request queued with the `jobs` fixture, run it with `run_jobs`, read the email a job sent with `outbox`, and take the queue down with `queue_down` (`backend/tests/unit/conftest.py`).
 
@@ -222,7 +222,7 @@ The template stays a remote, so its later fixes merge in like any branch ([Takin
 1. Rename the Compose projects (`name:` at the top of each compose file: `app_dev`, `app_test`, `app`) and the databases in `.env.dev`, `.env.test` and `.env.prod.example` (`appdb_dev`, `appdb_test`, `appdb`). Two apps built from this template then never share containers or volumes, and your dev and test stacks start with empty databases.
 2. Replace notes with your first feature, in one of two ways:
    - **Rename it** into your feature, the quickest start when that feature is also short text items a user adds, edits and deletes: `backend/app/notes/`, `frontend/src/features/notes/` and their tests (`backend/tests/unit/notes/`, `backend/tests/integration/notes/`, `frontend/e2e/notes-crud.spec.ts`).
-   - **Delete it**, and build your feature in the same shape: delete those folders and files. [CLAUDE.md](CLAUDE.md)'s "Building a Feature" lists every rule notes follows, written to hold without it.
+   - **Delete it**, and build your feature in the same shape: delete those folders and files. [`.claude/rules/feature-backend.md`](.claude/rules/feature-backend.md) and [`feature-frontend.md`](.claude/rules/feature-frontend.md) list every rule notes follows, written to hold without it.
 
    Either way, register each table that holds a user's rows for the data download, as `backend/app/notes/routes.py` does (`register_export`); `tests/unit/test_exports.py` fails on one left out.
 
@@ -237,7 +237,7 @@ The template stays a remote, so its later fixes merge in like any branch ([Takin
 
    Upgrade first: Alembic only writes a migration against an up-to-date database. In the generated file, keep only the `op.drop_table(...)` lines in `downgrade()`: MySQL will not drop an index that a foreign key uses, and dropping the table drops its indexes anyway. Then run `./run_tests.sh integration`, whose `test_migrations.py` checks that the migrations match the models and undo cleanly.
 5. Name the app, without using anyone else's trademark, in three places: `APP_NAME` in `frontend/src/appInfo.ts`, the `<title>` in `frontend/index.html`, and `APP_NAME` in `backend/app/config.py`, which the backend introduces itself by (a test checks that the three match, and that no other code or test writes the name). Describe it in `APP_TAGLINE` beside the name. Put the name in the sender of the emails the app sends: `EMAIL_FROM` in `.env.dev` and `.env.test`, and in your `.env.prod`. Replace the placeholder icon, `frontend/public/favicon.svg`.
-6. Rewrite this README, `docs/` and `CLAUDE.md` for your app, keeping CLAUDE.md's "Building a Feature" for your next features with its examples pointing at your own, and choose its license: replace `LICENSE` and the `license` field in `frontend/package.json`, then run `npm install` in `frontend/` so `package-lock.json` matches (the template is MIT-0, so your app owes it no notice). Delete `.claude/skills/audit-scaffold/`, which acts out these steps on the template, and remove it from `/audit`'s `periodic` tier and Docker order (`.claude/skills/audit/SKILL.md`); keep the other audits in `.claude/skills/` (they read the project names from the compose files and name notes only as an example), replacing `_audit-shared/RULES.md`'s priority 4, which is the template's alone, with your app's own top rule or dropping it, and removing the other references to `audit-scaffold` and the Scaffold job; or delete them. Keep `.claude/skills/_audit-shared/OPEN-ISSUES.md` as your app's list of open work, starting with its production to-dos, and `DECISIONS.md` beside it as its accepted trade-offs.
+6. Rewrite this README, `docs/`, the `CLAUDE.md` files and `.claude/rules/` for your app, keeping `.claude/rules/feature-backend.md` and `feature-frontend.md` for your next features with their examples pointing at your own, and choose its license: replace `LICENSE` and the `license` field in `frontend/package.json`, then run `npm install` in `frontend/` so `package-lock.json` matches (the template is MIT-0, so your app owes it no notice). Delete `.claude/skills/audit-scaffold/`, which acts out these steps on the template, and remove it from `/audit`'s `periodic` tier and Docker order (`.claude/skills/audit/SKILL.md`); keep the other audits in `.claude/skills/` (they read the project names from the compose files and name notes only as an example), replacing `_audit-shared/RULES.md`'s priority 4, which is the template's alone, with your app's own top rule or dropping it, and removing the other references to `audit-scaffold` and the Scaffold job; or delete them. Keep `.claude/skills/_audit-shared/OPEN-ISSUES.md` as your app's list of open work, starting with its production to-dos, and `DECISIONS.md` beside it as its accepted trade-offs.
 7. Write the legal pages and work through the "Before launch" list in [docs/personal-data.md](docs/personal-data.md).
 
 ### Taking Template Fixes
@@ -254,7 +254,7 @@ git merge template/main
 Git finds the last template commit you have by itself. Conflicts come only where your app changed what the template changed too:
 
 - **A file you deleted** (the notes example, the API-status demo, `remove_examples.py`, `audit-scaffold`): `git rm` it.
-- **A file you rewrote** (this README, `docs/`, `CLAUDE.md`, the audit skills): read what the template changed, `git log -p HEAD..template/main -- <file>`, and carry over what applies to your app.
+- **A file you rewrote** (this README, `docs/`, the `CLAUDE.md` files and `.claude/rules/`, the audit skills): read what the template changed, `git log -p HEAD..template/main -- <file>`, and carry over what applies to your app.
 - **The lock files** (`backend/requirements*.txt`, `frontend/package-lock.json`): keep yours (`git checkout --ours <file>`), then regenerate them, with `backend/lock_deps.sh` or `npm install` in `frontend/`, since they are never edited by hand.
 - **A migration from the template:** its `down_revision` may name one your app deleted (`0002_notes`). Give it your next `--rev-id` number, in its file name and `revision`, set its `down_revision` to your newest migration, then run `./run_tests.sh integration`.
 
