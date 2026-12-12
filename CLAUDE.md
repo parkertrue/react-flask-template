@@ -15,14 +15,14 @@ This file holds what every session needs. The rest loads when it applies:
 - `.claude/rules/docker-stacks.md` (always loaded): only the main checkout starts Docker stacks.
 - Nested `CLAUDE.md` files, read when Claude works in their folder: `backend/`, `backend/app/{auth,account,utils,notes}/`, `backend/tests/`, `frontend/`, `frontend/src/{auth,pages}/`, `frontend/e2e/`, `nginx/`.
 - `.claude/rules/*.md` with `paths:`, read when Claude works on a matching file: building a feature (`feature-backend.md`, `feature-frontend.md`), schemas and the generated types, calling another server, accessibility, tests, compose and deploy, CI.
-- Skills in `.claude/skills/`, loaded when their task comes up: `mutation-check` (proving a test can fail), `test-stack` (E2E stack reuse, drills, smoke runs), and the audits below.
+- Skills in `.claude/skills/`, loaded when their task comes up: `mutation-check` (proving a test can fail), `test-stack` (E2E stack reuse, drills, smoke runs), `add-feature` (a new feature in wiring order), `run-app` (the dev stack in a real browser, screenshots), and the audits below. Only the user starts `/issue <N>`, `/start-new-app` and `/take-template-fixes`.
 - `.claude/settings.json`: the shared permissions and hooks (lint each edited file, type-check before a turn ends, ask before production commands), described in `core.md`.
 
 These files state rules, reasons, pitfalls and the tests that enforce them, not what the code already says: read the code for that.
 
 ## Issues
 
-Open work (bugs, features, audit findings, questions to settle) is a GitHub issue, read and written with `gh`. An issue's body is its spec: what, why, and how we will know it is done; for anything non-trivial, interview the user and write the body before work starts. Create, edit, comment on or close an issue only once the user approves. Before acting on one, decide with the user what to fix, what to record in `docs/decisions/` as a deliberate trade-off, and what to leave. A pull request closes its issue with `Closes #N` in its description. What every deployment does before real users arrive is a checklist, not issues: `docs/deployment.md`, "Before Going Live".
+Open work (bugs, features, audit findings, questions to settle) is a GitHub issue, read and written with `gh`. An issue's body is its spec: what, why, and how we will know it is done; for anything non-trivial, interview the user and write the body before work starts. Create, edit, comment on or close an issue only once the user approves. Before acting on one, decide with the user what to fix, what to record in `docs/decisions/` as a deliberate trade-off, and what to leave. A pull request closes its issue with `Closes #N` in its description. `/issue <N>` works one issue from spec to pull request in its own worktree. What every deployment does before real users arrive is a checklist, not issues: `docs/deployment.md`, "Before Going Live".
 
 ## Audits
 
