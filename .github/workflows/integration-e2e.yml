@@ -2,16 +2,15 @@ name: Integration & E2E
 
 # These need Docker (and browsers, for E2E), so they take a few minutes. They
 # run on every pull request, so nothing (Dependabot's PRs included) merges
-# without them, and nightly, to catch drift in the base images and the
-# services' latest patch releases.
+# without them, on demand, and weekly, to catch drift in the base images and
+# the services' latest patch releases. Not on a push to main, which a pull
+# request's run already tested (DECISIONS.md).
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
   schedule:
-    - cron: "0 9 * * *" # 09:00 UTC daily
+    - cron: "0 9 * * 1" # 09:00 UTC Mondays
 
 # Jobs only read the repository; a compromised step gets no write token.
 permissions:
