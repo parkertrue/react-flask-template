@@ -2,7 +2,8 @@ name: CI
 
 # Pull requests and on demand only: a pull request's run already tested the
 # code its merge puts on main, so a run on that push would spend the minutes
-# twice (DECISIONS.md). ci-local.sh runs the same checks locally.
+# twice (docs/decisions/tooling-and-dependencies.md). ci-local.sh runs the
+# same checks locally.
 on:
   pull_request:
     branches: [main]
@@ -214,6 +215,10 @@ jobs:
       # dropped, silently
       - name: Skill frontmatter
         run: python3 .github/scripts/check_skill_frontmatter.py
+
+      # A decision cited by a file that was renamed or merged away
+      - name: Decision citations
+        run: python3 .github/scripts/check_decision_refs.py
 
       # Pinned by digest, like hadolint. Dependabot does not watch workflow
       # images, so bump this by hand.

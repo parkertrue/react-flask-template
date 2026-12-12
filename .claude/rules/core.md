@@ -52,7 +52,7 @@ Playwright reuses an E2E stack that is already running, even one built from olde
 docker compose --env-file .env.prod build --pull --provenance=false
 docker compose --env-file .env.prod up
 ```
-`--pull` picks up the base images' upstream fixes. `--provenance=false` keeps an unchanged image's ID, so a redeploy recreates only the containers whose image changed; it stays a flag, since some Compose versions ignore `provenance: false` in the compose file and others refuse the file over it (DECISIONS.md). On a server, deploy with `deploy.sh` (`.claude/rules/compose-and-deploy.md`).
+`--pull` picks up the base images' upstream fixes. `--provenance=false` keeps an unchanged image's ID, so a redeploy recreates only the containers whose image changed; it stays a flag, since some Compose versions ignore `provenance: false` in the compose file and others refuse the file over it (docs/decisions/deploy-and-infrastructure.md). On a server, deploy with `deploy.sh` (`.claude/rules/compose-and-deploy.md`).
 
 ## Naming Conventions
 

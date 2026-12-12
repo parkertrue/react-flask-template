@@ -22,7 +22,7 @@ The one file a new app fills in: `APP_NAME` (the app's one name), `APP_TAGLINE`,
 
 - All backend calls go through the Axios instance (`api.ts`: token refresh, CSRF header), via a service module beside the code that uses it, which declares its body types as aliases of the generated `api/schemas.ts` (never edited by hand) and checks each request body with `satisfies`.
 - Server data is loaded with TanStack Query and changes patch the cache with `setQueryData`, never kept in an effect's or a component's own state: the cache is what `AuthProvider` empties when the account changes, so a user's data kept anywhere else would outlive the session.
-- The query client never retries or refetches on focus or reconnect by default (DECISIONS.md).
+- The query client never retries or refetches on focus or reconnect by default (docs/decisions/frontend.md).
 - Read a failed request's status and code with `errorResponse` and `errorCode` (`errors.ts`).
 
 ## Components

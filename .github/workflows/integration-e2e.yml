@@ -4,7 +4,7 @@ name: Integration & E2E
 # run on every pull request, so nothing (Dependabot's PRs included) merges
 # without them, on demand, and weekly, to catch drift in the base images and
 # the services' latest patch releases. Not on a push to main, which a pull
-# request's run already tested (DECISIONS.md).
+# request's run already tested (docs/decisions/tooling-and-dependencies.md).
 on:
   pull_request:
     branches: [main]

@@ -11,8 +11,8 @@ context: fork
 First read `.claude/skills/_audit-shared/RULES.md` and follow it throughout.
 Then read the CLAUDE.md files (`.claude/rules/tests.md`,
 `.claude/rules/tests-frontend.md`, `backend/tests/CLAUDE.md` and
-`frontend/e2e/CLAUDE.md` are the spec for this check), plus `SOURCES.md` (Testing section) and `DECISIONS.md` from the same
-folder as RULES.md.
+`frontend/e2e/CLAUDE.md` are the spec for this check), plus `SOURCES.md` (Testing section) from the same folder as RULES.md,
+and `docs/decisions/` (its README and `tooling-and-dependencies.md`).
 
 **Scope:** `$ARGUMENTS`. If empty, cover all three suites.
 

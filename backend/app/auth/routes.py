@@ -133,7 +133,8 @@ emails_to_address_limit = limiter.shared_limit(
 
 # A password reset's emails to one address, in a budget of their own, so a
 # stranger's sign-up requests cannot use up the owner's way back in (a
-# stranger's resets still can: DECISIONS.md, "A distributed lockout")
+# stranger's resets still can: docs/decisions/auth-and-accounts.md,
+# "A distributed lockout")
 password_reset_emails_limit = limiter.limit(
     '3 per hour;6 per day', key_func=_request_email_key, exempt_when=_no_valid_email)
 

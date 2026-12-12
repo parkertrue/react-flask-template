@@ -10,7 +10,7 @@ The `User` model (auth logic lives on it), the auth schemas, the emails it sends
 
 ## Emailed links (sign-up, password reset)
 
-- **Sign-up makes no account until the address is proven** (DECISIONS.md). The first step answers 202 whatever the address and only queues a job: a new address gets a link to finish signing up, a registered one a note that it already has an account, so the form never tells a stranger which addresses have accounts. The job sends nothing to an address the form would refuse.
+- **Sign-up makes no account until the address is proven** (docs/decisions/auth-and-accounts.md). The first step answers 202 whatever the address and only queues a job: a new address gets a link to finish signing up, a registered one a note that it already has an account, so the form never tells a stranger which addresses have accounts. The job sends nothing to an address the form would refuse.
 - **The completion makes the account from the token's address**, never one the client sends; it clears any sessions Redis still holds under the new id (a restored backup hands ids out again) and claims the link in Redis, so each link works once (503 while Redis is down, nothing made).
 - **A password reset** answers 202 whatever the address and emails only an address that has an account. Its token carries the account's `password_state` (an HMAC of the password hash), so the link works only until the password changes, with no Redis claim; the new hash is written only while the old one is still there (a conditional `UPDATE`), so of two requests racing with one link the second is refused. It ends every session and signs in nowhere, so a link alone never opens a session. The "password changed" email (ASVS 6.3.7) is queued after the commit, and a queue failure there is logged, not a 503, since the password has changed.
 - Link lifetimes are constants (`REGISTRATION_LINK_HOURS`, `PASSWORD_RESET_LINK_HOURS`) that the frontend's `authService.ts` mirrors.
@@ -21,9 +21,9 @@ The `User` model (auth logic lives on it), the auth schemas, the emails it sends
 
 ## Rate limits
 
-- Only the auth routes and the account routes that take a password, send an email or read everything declare a rate limit: a per-IP quota on the whole API would lock out users sharing an address (DECISIONS.md).
+- Only the auth routes and the account routes that take a password, send an email or read everything declare a rate limit: a per-IP quota on the whole API would lock out users sharing an address (docs/decisions/rate-limits.md).
 - Login is limited loosely per IP, tightly per account and IP (so a stranger's wrong guesses lock out only the stranger's address) and loosely per account alone, a budget account deletion's and the account routes' wrong passwords share (`account_password_limit`); only failed logins count toward the account limits.
-- Sign-up and an email change's new address share one per-address email budget (`emails_to_address_limit`), so no one can use the app to flood an inbox; the password reset has a budget of its own (`password_reset_emails_limit`), so a stranger's sign-up requests cannot use up the owner's way back in (a stranger's resets still can, DECISIONS.md).
+- Sign-up and an email change's new address share one per-address email budget (`emails_to_address_limit`), so no one can use the app to flood an inbox; the password reset has a budget of its own (`password_reset_emails_limit`), so a stranger's sign-up requests cannot use up the owner's way back in (a stranger's resets still can, docs/decisions/auth-and-accounts.md).
 - A rate-limit key reads the request, the token or `current_user`, never the database: Flask-Limiter takes any error in a key for a Redis outage and keeps retrying while MySQL is down (`tests/unit/test_rate_limit_keys.py`).
 - Read each route's budgets from its decorators.
 

@@ -8,10 +8,11 @@ context: fork
 # /audit-docs
 
 First read `.claude/skills/_audit-shared/RULES.md` and follow it throughout.
-Then read `DECISIONS.md` from the same folder.
+Then read `docs/decisions/` (its README and every area file).
 
 **Documents:** `README.md`, `docs/*.md`, every `CLAUDE.md` and `.claude/rules/*.md`, `.env.prod.example`'s comments, and
-the `.claude/skills/` files themselves. Every factual claim the skills make
+the `.claude/skills/` files themselves. The entries in `docs/decisions/` are
+checked as RULES.md says (stale or come due), not line by line here. Every factual claim the skills make
 about the repo is in scope (paths, commands, CI triggers, tool usage, scan
 targets), since a wrong claim there makes an audit report a false result.
 
@@ -30,8 +31,8 @@ that drift: setup steps, test commands, ports (Mailpit's included), env var
 lists and which service gets each (`check_compose.py`), the worker's and
 email's settings, the lists of rate-limited routes against the code (the
 security events' list has a test), `docs/personal-data.md`'s table against
-what each store holds, every "(DECISIONS.md)" citation (an entry must
-exist), the HTTPS and deployment sections, and the architecture
+what each store holds, every `docs/decisions/` citation (the file must exist,
+which `check_decision_refs.py` checks, and hold the entry the citation means), the HTTPS and deployment sections, and the architecture
 descriptions of folders. Compare the routes in `flask routes` and
 the pages in `frontend/src/routes.tsx` with every inventory the skills give
 (routes to probe, journeys to test, states to check): a route or page missing
@@ -53,7 +54,7 @@ production. Note every step that is missing, out of order, or that only works
 with knowledge the document doesn't give. Do the same for an operator: deploy,
 set up email, renew certificates, back up, upgrade, roll back, rotate secrets
 (the SMTP credentials included), read logs.
-What DECISIONS.md leaves to other tools ("Generic server operations are out
+What `docs/decisions/deploy-and-infrastructure.md` leaves to other tools ("Generic server operations are out
 of scope": alerts, log shipping, scheduled backups, hardening) is mentioned
 only if "Operating in Production" fails to say it is not provided. Certificate
 renewal waits for a real deployment (OPEN-ISSUES.md, Production to-dos): report it only where the

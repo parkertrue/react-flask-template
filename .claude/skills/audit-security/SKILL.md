@@ -10,8 +10,9 @@ context: fork
 
 First read `.claude/skills/_audit-shared/RULES.md` and follow it throughout.
 Then read `CLAUDE.md`, plus `SOURCES.md` (Cross-cutting: security, and each
-layer's section) and `DECISIONS.md` from the same folder as RULES.md.
-DECISIONS.md's accepted trade-offs matter most here: do not re-report them.
+layer's section) from the same folder as RULES.md, and `docs/decisions/` (its
+README and every area file). Their accepted trade-offs matter most here: do
+not re-report them.
 This check runs Docker: record all four Timings (RULES.md, Report).
 
 **Scope:** `$ARGUMENTS`. If empty, run all three parts.
@@ -35,7 +36,7 @@ this app and record what each one turns up:
   flags (`Secure`, `HttpOnly`, `SameSite`, path), CSRF double-submit on
   refresh, `clear-cookies`, what happens to sessions when a user is deleted.
   Every access token's `sid` checked on each request (fails open while
-  Redis is down, DECISIONS.md) and its `password_state`, so a changed or
+  Redis is down, `docs/decisions/auth-and-accounts.md`) and its `password_state`, so a changed or
   reset password refuses every older token. The sessions list
   (`GET`/`DELETE /api/account/sessions`): another account's session id
   answers 404, device names come from `ua-parser`, and the raw User-Agent
@@ -124,7 +125,7 @@ this app and record what each one turns up:
 - **Denial of service:** body limits, connection limits, hashing slots, slow
   clients, unbounded queries or lists, Redis memory growth.
 - **What is missing:** ASVS 5.0 L2 requirements the app neither meets nor has
-  recorded in DECISIONS.md. Report each one as a gap with its ASVS 5.0 number.
+  recorded in `docs/decisions/`. Report each one as a gap with its ASVS 5.0 number.
   Group gaps that one feature would close (MFA, for example) into one
   finding each. Check the security events
   `utils/log.py` logs against ASVS 5.0 chapter 16 (Security Logging) rather

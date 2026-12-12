@@ -398,7 +398,7 @@ Docker does not restart a container that runs but fails its health check; only [
 
 ### Redis in Production
 
-Signing in, refreshing, anything that sends an email (sign-up, a password reset, an email change) and anything that ends sessions (a password change or reset, an email change's undo, logging out one or all devices, account deletion) need Redis: while it is down they answer 503 at once (the app stops calling it for a few seconds after a failed call, `DECISIONS.md`), rate limits fall back to each worker's memory, and the rest of the app keeps working. So keep it running:
+Signing in, refreshing, anything that sends an email (sign-up, a password reset, an email change) and anything that ends sessions (a password change or reset, an email change's undo, logging out one or all devices, account deletion) need Redis: while it is down they answer 503 at once (the app stops calling it for a few seconds after a failed call, `docs/decisions/outages-and-failures.md`), rate limits fall back to each worker's memory, and the rest of the app keeps working. So keep it running:
 
 - **Managed** (ElastiCache, Memorystore, Azure Cache): choose replication with automatic failover ([External Database or Redis](#external-database-or-redis)). A failover still drops connections for a few seconds.
 - **Bundled:** it restarts by itself ([Restarts](#restarts)) and keeps its data across a restart in an on-disk log, written every second and compacted once its writes since the last compaction reach the size of what Redis holds (at least 1 MB), so a crash loses at most the last second. A deploy that changes its settings or image restarts it, a few seconds of 503s.

@@ -28,7 +28,7 @@ described below.
 | `/audit-scaffold` | Acts out "Starting a New App" in a throwaway worktree | After structural changes |
 | `/audit <tier>` | Runs a tier (`daily`, `periodic`, `ops`, `release`) and merges the reports | `release` before publishing |
 
-Shared material lives in `.claude/skills/_audit-shared/`: `RULES.md` (what every check follows: CLAUDE.md is the spec, read-only boundaries, severity, report format), `SOURCES.md` (the outside standards each layer is measured against), `DECISIONS.md` (accepted trade-offs, so audits stop re-reporting them), and `OPEN-ISSUES.md` (the app's running list of open work: the production to-dos every deployment works through, and every issue since).
+Shared material lives in `.claude/skills/_audit-shared/`: `RULES.md` (what every check follows: CLAUDE.md is the spec, read-only boundaries, severity, report format), `SOURCES.md` (the outside standards each layer is measured against), and `OPEN-ISSUES.md` (the app's running list of open work: the production to-dos every deployment works through, and every issue since). Accepted trade-offs, so audits stop re-reporting them, are in `docs/decisions/`, one file per area (its `README.md` lists them).
 
 ## Tiers
 
@@ -95,7 +95,7 @@ Checks: <check>: <verdict> (<report file>), ...
 (one line each: ID, location, finding, fix; link the check's report)
 
 ## Excluded
-What the checks saw that OPEN-ISSUES.md or DECISIONS.md already documents:
+What the checks saw that OPEN-ISSUES.md or `docs/decisions/` already documents:
 one line each, the check, the issue or entry, and any edit proposed to it.
 
 ## Cross-check themes
@@ -106,7 +106,7 @@ Problems reported by more than one check, merged into one item, and patterns
 One plan across every check, rebuilt from the checks' own plans by
 RULES.md's rules (Report, *Proposed PRs*): a problem several checks report
 is one item in one PR, and every finding not going to OPEN-ISSUES.md or
-DECISIONS.md is in exactly one PR, lows and nits included. Each PR lists
+`docs/decisions/` is in exactly one PR, lows and nits included. Each PR lists
 the IDs it fixes, its changes, its guards (the Prevent column,
 deduplicated) and its tests.
 
@@ -119,8 +119,9 @@ there are none.
 One table for every ID in every check's report, in RULES.md's form; check
 the total matches the summed counts.
 
-## Proposed DECISIONS.md entries
-Collected from every check, for the user to accept or reject.
+## Proposed decision entries
+Collected from every check, for the user to accept or reject, each under
+the `docs/decisions/` file it goes in.
 
 ## Skipped
 What no check could cover in this run, and why.
@@ -140,9 +141,9 @@ verdict and the accounting (findings by severity, per check, and every
 excluded item with its issue or entry, so nothing is silently dropped);
 then the findings grouped by proposed PR, each on its own line with its own
 ID, each PR's decisions in full beside it; then the OPEN-ISSUES.md and
-DECISIONS.md groups the same way; then the path to the consolidated report.
+`docs/decisions/` groups the same way; then the path to the consolidated report.
 Check by script that every ID in every check's report appears in the reply
 exactly once. A known blocker still blocks. Do not fix or record anything.
 End by asking the user to answer the decisions, one at a time, and whether
 to record every finding as the *Recording plan* says (combined with what
-OPEN-ISSUES.md and DECISIONS.md already hold).
+OPEN-ISSUES.md and `docs/decisions/` already hold).
