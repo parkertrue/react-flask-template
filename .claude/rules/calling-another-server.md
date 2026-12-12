@@ -5,7 +5,7 @@ paths:
   - "backend/app/config.py"
 ---
 
-## Calling Another Server
+# Calling Another Server
 
 What a call to another service needs, whichever feature or job makes it. Pwned Passwords (`utils/breached.py`) is the worked example (in parentheses); the mail server (`utils/mail.py`) follows the same rules.
 - **One file per service.** A client more than one feature uses goes in `utils/`, the shared core, so the import rules need no change; one feature's own stays in its package. List the file in `ruff.toml`'s per-file-ignores, naming the service: `TID251` refuses every way to reach another server (`urllib.request`, `http.client`, `socket`, `smtplib`, `requests`, `httpx`) anywhere else, so that list is the one record of the third parties the backend talks to. A service's own SDK goes in `requirements.in`, and its module joins the banned list beside them.
