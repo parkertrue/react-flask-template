@@ -18,8 +18,6 @@ Frontend http://localhost:5173, backend http://localhost:5000/api/health, email 
 
 First-time setup, in a clone or a new worktree: `./dev-setup.sh` (creates `backend/.venv` if missing and installs both sides from the locks). The venv activates with `source .venv/Scripts/activate` in Windows Git Bash, `.venv/bin/activate` elsewhere.
 
-Python dependencies: edit `backend/requirements.in` (runtime) or `requirements-dev.in` (tools), then run `backend/lock_deps.sh` (Docker) to regenerate the pinned `.txt` locks. Never edit the `.txt` files by hand. `requirements.in` lists every package the backend's code imports, even one another package brings along (`tests/unit/test_requirements.py`).
-
 ## Running Tests and Checks
 
 ```bash

@@ -12,4 +12,5 @@ paths:
 - README lists the status checks to require on `main`; `check_required_checks.py` fails when it differs from the workflows' job names, so add a new job to that sentence.
 - `check_versions.py` fails when the Python or Node version differs between the Dockerfiles, `lock_deps.sh` and the workflows' setup steps: Dependabot bumps neither, so change them together by hand.
 - `check_build_pull.py` fails on a production build without `--pull` in README, any `CLAUDE.md`, `.claude/rules/` or `docs/`.
+- `check_skill_frontmatter.py` fails on a `SKILL.md` header YAML would misread (a plain value holding `: ` or ` #` needs quotes): such a skill loads with every field dropped.
 - CI also fails on trailing whitespace outside `*.md` and on a file without a final newline (`.editorconfig`).

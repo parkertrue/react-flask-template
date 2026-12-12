@@ -115,6 +115,7 @@ workflow_checks() {
     python .github/scripts/check_required_checks.py &&
     python .github/scripts/check_versions.py &&
     python .github/scripts/check_build_pull.py &&
+    python .github/scripts/check_skill_frontmatter.py &&
     pip_tool zizmor==1.30.1 zizmor .
 }
 

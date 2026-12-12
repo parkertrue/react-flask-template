@@ -2,6 +2,10 @@
 
 Each feature package has its own `CLAUDE.md` (`app/auth/`, `app/account/`, `app/notes/`), as do `app/utils/` and `tests/`. Schemas and the frontend's generated types: `.claude/rules/schemas-and-types.md`; a new feature: `.claude/rules/feature-backend.md`.
 
+## Dependencies
+
+Python dependencies: edit `requirements.in` (runtime) or `requirements-dev.in` (tools), then run `lock_deps.sh` (Docker) to regenerate the pinned `.txt` locks. Never edit the `.txt` files by hand. `requirements.in` lists every package the backend's code imports, even one another package brings along (`tests/unit/test_requirements.py`).
+
 ## Layout and imports
 
 One package per feature (`account/`, `auth/`, `health/`, `notes/`), each with modules named by role (`models.py`, `schemas.py`, `routes.py`), around a shared core (`__init__.py`, `config.py`, `utils/`). Imports point one way: the core imports no feature; a feature uses the core and `auth/` (every app keeps it), never another feature; and only the factory imports `features.py`, the one list that wires features in. `tests/unit/test_import_rules.py` enforces this, and ruff bans relative imports (`TID252`), which it could not see. `features.py` is the one place a feature plugs in; importing a feature's routes imports its models, which is how Flask-Migrate sees every table.
