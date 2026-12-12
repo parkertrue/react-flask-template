@@ -22,6 +22,7 @@ Needs Docker, git, bash, curl, ps, and a certificate pair in nginx/certs/;
 ports 80 and 443 must be free.
 """
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -36,6 +37,19 @@ PROJECT = 'deploy_smoke'
 EDGE_SUBNET_PREFIX = '10.217.8'
 # A base image only this host has, which a build that pulls cannot find
 STALE_BASE = f'{PROJECT}-stale-base:1'
+
+
+def only_match(pattern, name):
+    """What the pattern matches on the one line of the file it matches: read, so
+    a version bump needs no edit here"""
+    matches = re.findall(pattern, (ROOT / name).read_text(encoding='utf-8'), flags=re.M)
+    assert len(matches) == 1, f'{name}: {pattern!r} matches {len(matches)} lines'
+    return matches[0]
+
+
+# The final stage's base and the bundled redis, as the commit under test pins them
+NGINX_BASE = only_match(r'^FROM (nginx:\S+)$', 'nginx/Dockerfile')
+REDIS_IMAGE = only_match(r'^ +(image: redis:\S+)$', 'docker-compose.yml')
 
 failures = []
 
@@ -213,11 +227,10 @@ def scenario(clone):
     clone.edit('docker-compose.yml', db_command, f'{db_command}\n    labels: [smoke.changed=1]')
     changed_db = clone.commit("L: db's settings change")
     clone.edit('docker-compose.yml', f'{db_command}\n    labels: [smoke.changed=1]', db_command)
-    clone.edit('nginx/Dockerfile', 'FROM nginx:1.31-alpine', f'FROM {STALE_BASE}')
+    clone.edit('nginx/Dockerfile', f'FROM {NGINX_BASE}', f'FROM {STALE_BASE}')
     stale_base = clone.commit('H: built on a base image no registry has')
     clone.write('nginx/Dockerfile', dockerfile)
-    redis_image = 'image: redis:8.10-alpine'
-    clone.edit('docker-compose.yml', redis_image, f'{redis_image}\n    labels: [smoke.changed=1]')
+    clone.edit('docker-compose.yml', REDIS_IMAGE, f'{REDIS_IMAGE}\n    labels: [smoke.changed=1]')
     changed_redis = clone.commit("I: redis's settings change")
     unpushed = clone.commit('F: never pushed', push=False)
     clone.git('checkout', '--quiet', '--detach', good)
@@ -314,8 +327,8 @@ def scenario(clone):
     check("db is back on B's settings after the cut-off deploy", db() == healthy_db, db())
 
     # Pulled first: a build's base images need not be in the image list
-    run('docker', 'pull', '--quiet', 'nginx:1.31-alpine')
-    run('docker', 'tag', 'nginx:1.31-alpine', STALE_BASE)
+    run('docker', 'pull', '--quiet', NGINX_BASE)
+    run('docker', 'tag', NGINX_BASE, STALE_BASE)
     before = clone.state()
     result = clone.deploy(stale_base)
     check('the build pulls its base images', result.returncode == 1
