@@ -15,6 +15,7 @@ import type { ErrorCode } from '@/api/errors'
 import { account, dataExport, errorBody, httpError, sessions, tokens } from '@/test/fixtures'
 import { renderRoutes, signIn } from '@/test/router'
 import { APP_NAME } from '@/appInfo'
+import { containing } from '@/test/text'
 
 vi.mock('@/auth/authService')
 // Only the browser's download is stood in for; the file's name is the page's
@@ -137,7 +138,7 @@ describe('AccountPage', () => {
       await user.click(saveButton())
 
       expect(field[name]()).toHaveAttribute('aria-invalid', 'true')
-      expect(field[name]()).toHaveAccessibleDescription(expect.stringContaining(message))
+      expect(field[name]()).toHaveAccessibleDescription(containing(message))
       expect(field[name]()).toHaveFocus()
       expect(changePassword).not.toHaveBeenCalled()
     })
@@ -155,7 +156,7 @@ describe('AccountPage', () => {
       await user.click(saveButton())
 
       await waitFor(() => expect(field[name]()).toHaveFocus())
-      expect(field[name]()).toHaveAccessibleDescription(expect.stringContaining(message))
+      expect(field[name]()).toHaveAccessibleDescription(containing(message))
       expect(saveButton()).toHaveAttribute('aria-disabled', 'false')
       expect(storage.getAccessToken()).toBe('access-token')
     })
@@ -293,7 +294,7 @@ describe('AccountPage', () => {
 
       const field = inDialog().getByLabelText(label)
       expect(field).toHaveAttribute('aria-invalid', 'true')
-      expect(field).toHaveAccessibleDescription(expect.stringContaining(message))
+      expect(field).toHaveAccessibleDescription(containing(message))
       expect(field).toHaveFocus()
       expect(requestEmailChange).not.toHaveBeenCalled()
     })
@@ -310,7 +311,7 @@ describe('AccountPage', () => {
 
       const field = inDialog().getByLabelText(label)
       await waitFor(() => expect(field).toHaveFocus())
-      expect(field).toHaveAccessibleDescription(expect.stringContaining(message))
+      expect(field).toHaveAccessibleDescription(containing(message))
       expect(sendButton()).toHaveAttribute('aria-disabled', 'false')
     })
 
@@ -610,7 +611,7 @@ describe('AccountPage', () => {
 
       await user.click(submitButton())
 
-      expect(passwordField()).toHaveAccessibleDescription(expect.stringContaining('Password is required'))
+      expect(passwordField()).toHaveAccessibleDescription(containing('Password is required'))
       expect(passwordField()).toHaveFocus()
       expect(deleteAccount).not.toHaveBeenCalled()
     })
@@ -625,7 +626,7 @@ describe('AccountPage', () => {
 
       await user.click(submitButton())
 
-      expect(passwordField()).toHaveAccessibleDescription(expect.stringContaining(message))
+      expect(passwordField()).toHaveAccessibleDescription(containing(message))
       expect(passwordField()).toHaveFocus()
       expect(deleteAccount).not.toHaveBeenCalled()
     })
@@ -641,8 +642,7 @@ describe('AccountPage', () => {
 
       await waitFor(() => expect(passwordField()).toHaveFocus())
       expect(passwordField()).toHaveAttribute('aria-invalid', 'true')
-      expect(passwordField()).toHaveAccessibleDescription(
-        expect.stringContaining('The password is incorrect'))
+      expect(passwordField()).toHaveAccessibleDescription(containing('The password is incorrect'))
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(router.state.location.pathname).toBe('/account')
       expect(storage.getAccessToken()).toBe('access-token')

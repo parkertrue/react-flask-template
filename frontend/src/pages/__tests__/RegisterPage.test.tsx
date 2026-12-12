@@ -5,6 +5,7 @@ import { requestRegistration } from '@/auth/authService'
 import { errorBody, httpError } from '@/test/fixtures'
 import { renderRoutes } from '@/test/router'
 import { APP_NAME } from '@/appInfo'
+import { containing } from '@/test/text'
 
 vi.mock('@/auth/authService')
 
@@ -47,7 +48,7 @@ describe('RegisterPage', () => {
     await user.click(continueButton())
 
     expect(email()).toHaveAttribute('aria-invalid', 'true')
-    expect(email()).toHaveAccessibleDescription(expect.stringContaining(message))
+    expect(email()).toHaveAccessibleDescription(containing(message))
     expect(email()).toHaveFocus()
     expect(requestRegistration).not.toHaveBeenCalled()
   })
