@@ -1,6 +1,6 @@
 # Deploying to Production
 
-The details behind the production quick start in the [README](../README.md#production): how the stack is laid out, its secrets and database users, TLS, sending email, safe redeploys, external MySQL and Redis, container platforms, logs, and operating it: what is not included, restarts, backups and restoring, and secrets.
+The details behind the production quick start in the [README](../README.md#production): how the stack is laid out, its secrets and database users, TLS, sending email, safe redeploys, external MySQL and Redis, container platforms, logs, and operating it: what is not included, restarts, backups and restoring, and secrets. [Before Going Live](#before-going-live) lists what every deployment must do before real users arrive.
 
 **Architecture (Prod)**
 
@@ -11,6 +11,26 @@ The details behind the production quick start in the [README](../README.md#produ
 * React → Built & served by Nginx
 
 Only Nginx is published (ports 80 and 443). The backend calls out to one third party: Have I Been Pwned's Pwned Passwords API (`api.pwnedpasswords.com`, HTTPS), which sign-up, a password reset and a password change check a new password against; only 5 characters of the password's hash are sent. If the check cannot be made it lets the password through, logged as `breach_check_failed`; to turn it off, set `PWNED_PASSWORDS_URL: ""` in the backend's `environment:` in a `docker-compose.override.yml`, which Compose reads beside `docker-compose.yml`. On a platform, allow the backend's tasks that egress. Nginx reaches only Flask; the bundled MySQL and Redis sit on an internal network with no outbound access, reachable only from Flask and the worker. Every container runs with `no-new-privileges`; Flask, the worker and Nginx run on read-only filesystems, Flask and the worker with no Linux capabilities. Redis's `default` user is disabled; the app connects as an ACL user limited to its own keys, with dangerous commands (FLUSHALL, CONFIG, KEYS, ...) refused, and the worker as one limited to the job queue's keys, which may run KEYS alone of them. Only the worker holds the mail server's password.
+
+---
+
+## Before Going Live
+
+What every deployment works through once it has a server that will hold real users' data, each item with the section that has its detail. In an app made from the template, open an issue for each item that applies to it.
+
+- [ ] **Certificates that renew themselves (medium).** [Real Domain (Let's Encrypt)](#real-domain-lets-encrypt) uses Certbot's standalone method: renewal stops nginx and is done by hand, and its steps edit tracked files, so on a server that deploys with `deploy.sh` every later deploy refuses the dirty clone. Step 4 also edits `nginx/servers/tls.conf.template`, which the test stack and CI's Nginx config job render too, so committing that edit to keep the clone clean would break E2E: the fix must keep the template's certificate paths. Set up renewal without downtime that keeps the clone clean, for example Certbot's DNS-01 challenge with your DNS host's plugin and a deploy hook that copies the certificate into `nginx/certs/` and reloads nginx. Use Let's Encrypt's staging server while trying it. This waits for a real deployment, since it needs a real domain.
+- [ ] **Email.** Sign up with a mail provider, set up the sending domain (SPF, DKIM, DMARC) and set `EMAIL_URL` and `EMAIL_FROM` ([Sending Email](#sending-email)). Send one email end to end, ask for the provider's production access, and read its bounce and complaint reports, which the app does not act on ([docs/decisions/deploy-and-infrastructure.md](decisions/deploy-and-infrastructure.md), "Email: SMTP to a managed provider").
+- [ ] **The password hash's cost (low).** Hashes use scrypt N=2^15, Werkzeug's default, below OWASP's 2^17, which costs about 4× the CPU and memory (~128 MB per hash). Time a login on the production hardware and raise `PASSWORD_HASH_METHOD` (`backend/app/utils/passwords.py`) as far as its CPU, memory limit and `PASSWORD_HASH_CONCURRENCY` allow; then delete the scrypt entry in [docs/decisions/auth-and-accounts.md](decisions/auth-and-accounts.md).
+- [ ] **Deploys and backups.** Deploy with `deploy.sh` ([Redeploying](#redeploying)), on a timer if you want ([Deploying Automatically](#deploying-automatically)). Dump the database on a schedule, copy the dumps off the server with a backup tool, and run one restore end to end ([Backups and Restoring](#backups-and-restoring)).
+- [ ] **The host.** Work through [The Host](#the-host) (what reaches the server, the DNS record, Docker's daemon settings, user namespaces) and [Secrets Off the Host](#secrets-off-the-host), then run Docker Bench for Security: the warnings it lists there are expected, anything else is a finding.
+- [ ] **On a container platform, check what the docs could not.** [Deploying to a Platform](#deploying-to-a-platform) and [External Database or Redis](#external-database-or-redis) were written without a real deployment. Check them against yours and fix what it contradicts, in particular:
+  - which module command categories your ElastiCache engine version has, so the access string excludes them as the bundled Redis ACL does;
+  - that an IPv6 visitor's own address reaches nginx and Flask through `X-Forwarded-For` behind a dual-stack load balancer, how far rotating addresses within a /64 dodges the per-address limits ([docs/decisions/deploy-and-infrastructure.md](decisions/deploy-and-infrastructure.md), "No IPv6 at the edge"), and whether a network load balancer forwarding IPv6 visitors over IPv4 hides their addresses;
+  - that the load balancer overwrites `X-Forwarded-Proto`, which `behind-proxy` trusts for its redirect, and sends the target's address as `Host` on health checks, which `behind-proxy`'s catch-all answers;
+  - nginx's memory per task (the docs say about 10-20 MB) and the capabilities the platform adds (believed to be `SYS_PTRACE` alone on Fargate, so nginx keeps the default set).
+- [ ] **Behind a CDN.** Set `NGINX_TRUSTED_PROXIES` to its origin-facing ranges (`TRUSTED_PROXY_COUNT` stays 1). CloudFront has dozens of them: check whether listing them is workable or whether it wants another header.
+- [ ] **Multi-factor login (low).** The app has passwords alone (ASVS 5.0 chapter 6). Decide whether the app's data needs a second factor (TOTP or passkeys) before real users sign up.
+- [ ] **Before launch.** The legal pages and the "Before launch" list in [docs/personal-data.md](personal-data.md).
 
 ---
 
@@ -380,7 +400,7 @@ What depends on how this template is built is covered here; what any Docker host
 
 ### Not Included
 
-The template sets none of these up. Choose them before the server holds real data:
+The template sets none of these up. Choose them before the server holds real data ([Before Going Live](#before-going-live)):
 
 * **Alerts.** Nothing tells you the app is down, a deploy failed, or the disk is filling. Point an uptime checker (Uptime Kuma, healthchecks.io, a cloud provider's) at `https://<SERVER_NAME>/api/health`, which answers `{"status":"ok"}`, and watch the host's free disk and memory (Netdata, Prometheus's node exporter, the provider's agent).
 * **Log shipping.** Docker keeps each container's last 30 MB and deletes them with the container, so every deploy erases the backend's and nginx's ([Logs](#logs)). Keep them past a deploy with another [Docker logging driver](https://docs.docker.com/engine/logging/configure/), set in a `docker-compose.override.yml` (untracked, so `deploy.sh` still deploys; on a systemd host, `journald` keeps them in the host's journal, which can delete them by age), and ship them off the server with an agent (Loki, Fluent Bit, CloudWatch).
