@@ -45,7 +45,8 @@ DEFAULT_STOP_GRACE = '10s'
 HARDENING = ('security_opt', 'cap_drop', 'cap_add', 'read_only', 'pids')
 
 # The services whose root filesystem production keeps read-only. db and redis
-# stay writable: their entrypoints write on first start (DECISIONS.md).
+# stay writable: their entrypoints write on first start
+# (docs/decisions/deploy-and-infrastructure.md).
 READ_ONLY = ('backend', 'migrate', 'worker', 'nginx')
 # The services that run the backend image, which needs no capability
 BACKEND_IMAGE = ('backend', 'migrate', 'worker')
@@ -169,7 +170,8 @@ def problems(prod, test, dev):
         if init_mounts(services['db']) != [(INIT_SCRIPTS, True)]:
             yield f'db: {stack} does not mount db/init read-only as its init scripts'
     # A port without a host address listens on [::] too, where Docker's proxy
-    # relays every IPv6 visitor from one address (DECISIONS.md)
+    # relays every IPv6 visitor from one address
+    # (docs/decisions/deploy-and-infrastructure.md)
     for name, service in prod.items():
         for port in service.get('ports', []):
             if port.get('host_ip') != '0.0.0.0':

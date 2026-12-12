@@ -10,8 +10,9 @@ interface EmailLink {
 }
 
 // The link's fragment: #token=…. A fragment, not a query string, so the
-// token never reaches a server's log (DECISIONS.md). Anything else the link
-// carries is ignored: only the token decides the account.
+// token never reaches a server's log (docs/decisions/auth-and-accounts.md).
+// Anything else the link carries is ignored: only the token decides the
+// account.
 export function readLink(hash: string): EmailLink {
   const token = new URLSearchParams(hash.slice(1)).get('token')
   return { token, email: tokenEmail(token) }

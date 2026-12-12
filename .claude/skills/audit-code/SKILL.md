@@ -9,9 +9,9 @@ context: fork
 # /audit-code
 
 First read `.claude/skills/_audit-shared/RULES.md` and follow it throughout.
-Then read `CLAUDE.md` (its **Naming Conventions** and the folder rules under
-**Architecture** are the spec here), plus `DECISIONS.md` from the same folder
-as RULES.md.
+Then read the CLAUDE.md files (Naming Conventions in `.claude/rules/core.md`
+and the folder rules in `backend/CLAUDE.md` and `frontend/CLAUDE.md` are the
+spec here), plus `docs/decisions/` (its README and every area file).
 
 **Scope:** `$ARGUMENTS`, one or more part names. If empty, run all five parts.
 
@@ -118,7 +118,8 @@ name the lines it removes or simplifies, and what it costs (install size,
 transitive dependencies, maintenance and release cadence, license; a
 copyleft or unclear license is a finding tagged `(also /audit-legal)`). Read
 the package's own docs or changelog for what it currently offers; don't rely
-on memory. Do not re-report a library choice recorded in DECISIONS.md unless
+on memory. Do not re-report a library choice recorded in
+`docs/decisions/tooling-and-dependencies.md` unless
 its *Revisit when* has come true.
 
 - **A dependency a built-in could replace.** For each third-party import in
@@ -130,7 +131,7 @@ its *Revisit when* has come true.
   SQLAlchemy, React, React Router, Vitest) now do the same job? Weigh what
   the dependency does that the built-in would need hand-written code for
   (for example, axios's interceptors). Keeping a dependency is a valid
-  conclusion; propose a DECISIONS.md entry so the next run doesn't redo the
+  conclusion; propose a `docs/decisions/` entry so the next run doesn't redo the
   weighing.
 - **Hand-written code a common library or tool could replace.** Look for
   code that re-implements what a widely used, maintained package does: custom

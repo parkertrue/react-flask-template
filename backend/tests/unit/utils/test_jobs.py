@@ -259,7 +259,7 @@ class TestSignedMessages:
 
 
 def test_the_job_settings(app):
-    """What CLAUDE.md and docs/deployment.md promise, as literals: ten
+    """What backend/app/utils/CLAUDE.md and docs/deployment.md promise, as literals: ten
     retries backing off from 15s to an hour, and a minute per try"""
     middleware = {type(each): each for each in app.extensions['jobs_broker'].middleware}
     retries, time_limit = middleware[Retries], middleware[TimeLimit]

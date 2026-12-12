@@ -4,7 +4,8 @@ A token is signed with SECRET_KEY and dated (itsdangerous), so it needs no
 storage: only the email it was sent in holds it, and it expires by itself.
 Each purpose signs with its own salt, so a token minted for one is refused
 by every other. The token travels in the link's fragment, which no server
-log sees, and the page posts it once the user acts on it (DECISIONS.md).
+log sees, and the page posts it once the user acts on it
+(docs/decisions/auth-and-accounts.md).
 
 A token can also carry a state: what its purpose needs to stay true for the
 link to work (a password reset's, the password it replaces), which the

@@ -27,3 +27,5 @@ nginx/certs/
 temp/
 .vscode/
 .claude/settings.local.json
+.claude/worktrees/
+CLAUDE.local.md

@@ -33,7 +33,8 @@ def send_email(to: str, subject: str, body: str) -> None:
     """Send a plain-text email from EMAIL_FROM.
 
     Plain text alone: every client shows it, and it carries no tracking,
-    remote images or markup to sanitize (DECISIONS.md).
+    remote images or markup to sanitize
+    (docs/decisions/deploy-and-infrastructure.md).
     """
     server: MailServer | None = current_app.config['EMAIL_SERVER']
     sender: str | None = current_app.config['EMAIL_FROM']

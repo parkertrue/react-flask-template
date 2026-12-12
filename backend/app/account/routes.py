@@ -364,8 +364,9 @@ def list_sessions() -> ResponseReturnValue:
 @jwt_required()
 def revoke_session(session_id: str) -> ResponseReturnValue:
     """End one of the account's sessions: that device is refused at its
-    next request (the user loader checks its session, DECISIONS.md). A
-    session another account has, or none has, is a 404 alike."""
+    next request (the user loader checks its session,
+    docs/decisions/auth-and-accounts.md). A session another account has, or
+    none has, is a 404 alike."""
     if not _SESSION_ID.fullmatch(session_id):
         abort(404)
     redis_service = get_redis_service()

@@ -23,7 +23,7 @@ const restrictImports = (...patterns) =>
 // src/, and FORM_CONTROL to all but FormField's own folder.
 const NO_TEXT_AS_HTML = {
   selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
-  message: 'Render text, which React escapes. User markup must be sanitized first (CLAUDE.md).',
+  message: 'Render text, which React escapes. User markup must be sanitized first (backend/app/utils/CLAUDE.md).',
 }
 // Tests find and check what the user sees; E2E specs take these too
 const NO_TEST_IDS = [

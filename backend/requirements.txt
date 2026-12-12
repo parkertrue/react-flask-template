@@ -69,9 +69,9 @@ packaging==26.3
     # via limits
 pycparser==3.0
     # via cffi
-pydantic==2.14.3
+pydantic==2.14.4
     # via -r requirements.in
-pydantic-core==2.50.4
+pydantic-core==2.50.5
     # via pydantic
 pyjwt==2.15.1
     # via
@@ -79,7 +79,7 @@ pyjwt==2.15.1
     #   flask-jwt-extended
 pymysql==1.2.4
     # via -r requirements.in
-redis==8.1.0
+redis==8.2.0
     # via -r requirements.in
 sqlalchemy==2.1.9
     # via

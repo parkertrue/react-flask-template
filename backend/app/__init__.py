@@ -133,7 +133,8 @@ def create_app() -> Flask:
         request rather than when its token expires. While Redis is down the
         session cannot be checked, and the token works: refresh and login
         still need Redis, so the outage ends no one's work, and a session
-        ended meanwhile lasts at most until its token expires (DECISIONS.md).
+        ended meanwhile lasts at most until its token expires
+        (docs/decisions/auth-and-accounts.md).
         """
         user = db.session.get(User, int(jwt_payload['sub']))
         if user is None or jwt_payload.get('user_created_at') != user.created_timestamp:
