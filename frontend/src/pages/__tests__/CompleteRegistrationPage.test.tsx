@@ -8,6 +8,7 @@ import { storage } from '@/auth/storage'
 import { errorBody, httpError, linkToken, tokens } from '@/test/fixtures'
 import { renderRoutes } from '@/test/router'
 import { APP_NAME, TERMS_VERSION } from '@/appInfo'
+import { containing } from '@/test/text'
 
 vi.mock('@/auth/authService')
 
@@ -166,7 +167,7 @@ describe('CompleteRegistrationPage', () => {
 
       const input = name === 'acceptTerms' ? termsCheckbox() : field[name]()
       expect(input).toHaveAttribute('aria-invalid', 'true')
-      expect(input).toHaveAccessibleDescription(expect.stringContaining(message))
+      expect(input).toHaveAccessibleDescription(containing(message))
       expect(input).toHaveFocus()
       expect(completeRegistration).not.toHaveBeenCalled()
     })
@@ -221,7 +222,7 @@ describe('CompleteRegistrationPage', () => {
 
       await waitFor(() => expect(field.password()).toHaveFocus())
       expect(field.password()).toHaveAttribute('aria-invalid', 'true')
-      expect(field.password()).toHaveAccessibleDescription(expect.stringContaining(message))
+      expect(field.password()).toHaveAccessibleDescription(containing(message))
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
       expect(submitButton()).toHaveAttribute('aria-disabled', 'false')
     })
