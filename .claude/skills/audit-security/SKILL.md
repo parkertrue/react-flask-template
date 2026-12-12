@@ -1,6 +1,6 @@
 ---
 name: audit-security
-description: Security review against OWASP ASVS Level 2 and the Cheat Sheets (code, config, containers), dependency vulnerabilities and unused packages, and a local scan of the running test stack. Live checks against a deployed server are skipped: the audits never touch one.
+description: Security review against OWASP ASVS Level 2 and the Cheat Sheets (code, config, containers), dependency vulnerabilities and unused packages, and a local scan of the running test stack. Live checks against a deployed server are skipped, since the audits never touch one.
 argument-hint: "[code|deps|scan]"
 disable-model-invocation: true
 context: fork

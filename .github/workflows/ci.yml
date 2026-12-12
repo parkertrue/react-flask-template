@@ -210,6 +210,11 @@ jobs:
       - name: Documented builds pull
         run: python3 .github/scripts/check_build_pull.py
 
+      # A skill whose frontmatter does not parse loads with every field
+      # dropped, silently
+      - name: Skill frontmatter
+        run: python3 .github/scripts/check_skill_frontmatter.py
+
       # Pinned by digest, like hadolint. Dependabot does not watch workflow
       # images, so bump this by hand.
       - name: Shell scripts
