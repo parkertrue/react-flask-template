@@ -34,7 +34,7 @@ paths:
 
 ## Deploying (`deploy.sh`)
 
-- `deploy.sh <commit>` deploys one commit of `main` on a server: it builds the images in place with `--pull` (no registry: the images never leave the host, DECISIONS.md), brings the bundled `db` and `redis` up to the commit's settings, runs `migrate` first, replaces the backend, then the worker, then nginx, checks `/api/health` through nginx, and brings the previous commit back from its images if the new one does not come up. `--rollback` goes back one commit and records the one it leaves as failed; `--latest`, for a scheduler, deploys the newest commit unless it is deployed or recorded as failed.
+- `deploy.sh <commit>` deploys one commit of `main` on a server: it builds the images in place with `--pull` (no registry: the images never leave the host, DECISIONS.md), brings the bundled `db` and `redis` up to the commit's settings, runs `migrate` first, replaces the backend, then the worker, then nginx, checks `/api/health` through nginx, and brings the previous commit back from its images if the new one does not come up. `--rollback` redeploys the previous commit from its images, building nothing, and records the one it leaves as failed; `--latest`, for a scheduler, deploys the newest commit unless it is deployed or recorded as failed.
 - It records the deployed, previous and failed commits in `.env.deploy`, which every later compose command on the server takes after `.env.prod`, and keeps only those two commits' images.
 - `migrate` and `worker` have no `build:` of their own and run the image `backend` builds.
 - CI's Deploy smoke job (`.github/scripts/smoke_deploy.py`) runs the script through its failure cases: read it before changing the script, and add a case with a new behavior.
