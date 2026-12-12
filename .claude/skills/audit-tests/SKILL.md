@@ -9,9 +9,10 @@ context: fork
 # /audit-tests
 
 First read `.claude/skills/_audit-shared/RULES.md` and follow it throughout.
-Then read `CLAUDE.md` (its **Test Architecture** section is the spec for this
-check), plus `SOURCES.md` (Testing section) and `DECISIONS.md` from the same
-folder as RULES.md.
+Then read the CLAUDE.md files (`.claude/rules/tests.md`,
+`.claude/rules/tests-frontend.md`, `backend/tests/CLAUDE.md` and
+`frontend/e2e/CLAUDE.md` are the spec for this check), plus `SOURCES.md` (Testing section) from the same folder as RULES.md,
+and `docs/decisions/` (its README and `tooling-and-dependencies.md`).
 
 **Scope:** `$ARGUMENTS`. If empty, cover all three suites.
 
@@ -61,7 +62,7 @@ router, fixtures), `frontend/playwright.config.ts`, `frontend/e2e/helpers.ts`.
 ## 3. Assertion quality
 
 CLAUDE.md requires that every assertion can fail. The guards already refuse
-the mechanical cases (CLAUDE.md, Test Architecture): an assert behind an `if`,
+the mechanical cases (`.claude/rules/tests.md`): an assert behind an `if`,
 `match` or `while` or inside a `try` or `suppress`, a status set, a test with
 no assert, weak-only asserts, the weak matchers, and skipped or focused
 tests. Check that they still pass, then look for what they can't see:
@@ -104,8 +105,8 @@ which needs no services) with its documented status codes, and every page
 in `frontend/src/routes.tsx`. Add every error code in `backend/app` (the
 frontend `errorBody` list must match), every config guard, every CLAUDE.md
 claim about failure handling (Redis down, DB dropped, refresh race, rate
-limit hit), and every user journey: every flow CLAUDE.md's `auth/` and
-`account/` bullets describe, and each feature's. Journeys include, for
+limit hit), and every user journey: every flow `backend/app/auth/CLAUDE.md` and
+`backend/app/account/CLAUDE.md` describe, and each feature's. Journeys include, for
 example: sign-up's
 two steps (the same 202 for any address and the two emails; the link's page
 with the terms checkbox; `TERMS_OUTDATED`, `LINK_EXPIRED`, `LINK_INVALID`,
@@ -120,7 +121,7 @@ cap, another user's row as a 404, the protected route redirect, the 404 and erro
 
 For each behavior, name the test that pins it, at the right level:
 - **unit** for logic and route behavior,
-- **integration** only for what needs real MySQL or Redis (CLAUDE.md's list),
+- **integration** only for what needs real MySQL or Redis (`backend/tests/CLAUDE.md`'s list),
 - **E2E** for full journeys and nginx's promises.
 
 Report behaviors with no test, behaviors tested only at a level that cannot
