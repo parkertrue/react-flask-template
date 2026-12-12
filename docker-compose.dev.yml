@@ -34,7 +34,7 @@ services:
     cpus: 0.5
 
   redis:
-    image: redis:8.10-alpine
+    image: redis:8.12-alpine
     environment:
       REDISCLI_AUTH: ${REDIS_PASSWORD}  # lets the healthcheck authenticate
     # noeviction and the ACL user: see docker-compose.yml
