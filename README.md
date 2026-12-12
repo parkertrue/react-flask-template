@@ -55,6 +55,8 @@ cd ../frontend
 npm install
 ```
 
+`./dev-setup.sh`, from the repository's root, does the backend and frontend steps above in one go; run it again in each new worktree, or after the locks change.
+
 If you work with Claude Code, also create `CLAUDE.local.md` at the repository's root (gitignored) for what is yours alone and would mean nothing to anyone else: your servers and how to reach them, the current state (branch, last merge, test counts on `main`), and how you like to work. Claude Code loads it at the start of every session, and `.worktreeinclude` copies it into each new worktree; update its State in the main checkout only. How your machine differs (OS, shell quirks) belongs in a rule of your own under `~/.claude/rules/`, which every repository on that machine loads. Issues never go there: every open issue is in `.claude/skills/_audit-shared/OPEN-ISSUES.md`. A start:
 
 ```markdown
@@ -136,10 +138,10 @@ E2E needs a [certificate](#https-certificate). Locally, Playwright reuses an E2E
 
 ### Continuous Integration
 
-GitHub Actions runs lint, every test suite and config checks on each push and pull request to `main`, and the integration, E2E and smoke jobs nightly too. Dependabot opens weekly update PRs; for security fixes as soon as an advisory is published, enable Dependabot alerts and security updates under Settings > Advanced Security, and turn off "Dismiss low impact alerts" under Dependabot rules.
+GitHub Actions runs lint, every test suite and config checks on each pull request to `main` and on demand (Actions > Run workflow), and the integration, E2E and smoke jobs weekly too, for drift in the base images. Nothing runs on a push to `main`: the pull request's run already tested that code. `./ci-local.sh` runs the same jobs on your machine, on the working tree as it is (`--quick` skips the Docker stacks; `--smoke` adds the Platform and Deploy smoke jobs, which need ports 80 and 443 free), so you can batch changes on a branch and push one pull request once it passes. Dependabot opens weekly update PRs; for security fixes as soon as an advisory is published, enable Dependabot alerts and security updates under Settings > Advanced Security, and turn off "Dismiss low impact alerts" under Dependabot rules.
 
 To stop a failing check from merging, require these status checks on `main` (Settings > Branches): Backend unit, Frontend unit, Scaffold, Compose files, Workflows, Dockerfiles, Nginx config, Backend integration, Platform smoke, Deploy smoke and Playwright E2E.
-Leave "Require branches to be up to date before merging" off: with it on, each merge sends every other open PR back for a rebase and a full CI run, while CI on `main` after each merge already catches what two PRs break together.
+Leave "Require branches to be up to date before merging" off: with it on, each merge sends every other open PR back for a rebase and a full CI run. Since nothing runs after a merge, merge a pull request that is behind `main` only once `main` is merged into it and it passes `./ci-local.sh` (or its rerun checks), so what two pull requests break together is caught before it lands.
 
 ---
 

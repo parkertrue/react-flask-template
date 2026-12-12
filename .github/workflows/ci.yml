@@ -1,8 +1,9 @@
 name: CI
 
+# Pull requests and on demand only: a pull request's run already tested the
+# code its merge puts on main, so a run on that push would spend the minutes
+# twice (DECISIONS.md). ci-local.sh runs the same checks locally.
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -260,52 +261,11 @@ jobs:
         with:
           persist-credentials: false
 
-      # nginx/certs/ is gitignored; nginx -T only needs a pair to load.
-      - name: Generate self-signed certificates
-        run: |
-          mkdir -p nginx/certs
-          openssl req -x509 -nodes -days 1 -newkey rsa:2048 \
-            -keyout nginx/certs/privkey.pem \
-            -out nginx/certs/fullchain.pem \
-            -subj "/CN=localhost"
-
-      # Renders the templates the way the container does at start, in the
-      # image nginx/Dockerfile pins, then nginx -T checks the result and dumps
-      # it as one file, once per NGINX_MODE. The NGINX_* values are
-      # nginx/Dockerfile's defaults, and the backend address
-      # docker-compose.yml gives it. A bad mode or trusted range must stop the
-      # container (nginx/server-mode.sh).
+      # Renders both NGINX_MODEs with nginx -T into $RUNNER_TEMP and checks
+      # that a bad mode or trusted range stops the container; ci-local.sh
+      # runs the same script
       - name: Validate
-        run: |
-          image=$(sed -n 's/^FROM \(nginx:[^ ]*\).*/\1/p' nginx/Dockerfile)
-          render() {
-            docker run --rm \
-              -e NGINX_ENTRYPOINT_QUIET_LOGS=1 -e NGINX_ENVSUBST_FILTER='^NGINX_' \
-              -e NGINX_SERVER_NAME=example.com \
-              -e NGINX_AUTH_RATE=20r/m -e NGINX_API_RATE=30r/s -e NGINX_PAGE_RATE=10r/s \
-              -e NGINX_BACKEND_ADDRESS=10.217.0.10 "$@" \
-              -v "$PWD/nginx/nginx.conf:/etc/nginx/nginx.conf:ro" \
-              -v "$PWD/nginx/proxy_params.conf:/etc/nginx/proxy_params.conf:ro" \
-              -v "$PWD/nginx/security_headers.conf:/etc/nginx/security_headers.conf:ro" \
-              -v "$PWD/nginx/resource_headers.conf:/etc/nginx/resource_headers.conf:ro" \
-              -v "$PWD/nginx/app_server.conf:/etc/nginx/app_server.conf:ro" \
-              -v "$PWD/nginx/templates:/etc/nginx/templates:ro" \
-              -v "$PWD/nginx/servers:/etc/nginx/servers:ro" \
-              -v "$PWD/nginx/server-mode.sh:/docker-entrypoint.d/25-server-mode.sh:ro" \
-              -v "$PWD/nginx/certs:/etc/nginx/certs:ro" \
-              "$image" nginx -T
-          }
-          render -e NGINX_MODE=tls > "$RUNNER_TEMP/nginx-tls.conf"
-          render -e NGINX_MODE=behind-proxy -e NGINX_TRUSTED_PROXIES='10.0.0.0/16, 2600:1f18::/40' \
-            > "$RUNNER_TEMP/nginx-behind-proxy.conf"
-          grep -q 'set_real_ip_from 2600:1f18::/40;' "$RUNNER_TEMP/nginx-behind-proxy.conf"
-          for bad in NGINX_MODE=edge NGINX_MODE=behind-proxy \
-                     NGINX_TRUSTED_PROXIES=0.0.0.0/0 'NGINX_TRUSTED_PROXIES=10.0.0.0/8;x'; do
-            if render -e NGINX_MODE=tls -e "$bad" > /dev/null 2>&1; then
-              echo "::error::nginx started with $bad"
-              exit 1
-            fi
-          done
+        run: bash .github/scripts/check_nginx.sh "$RUNNER_TEMP"
 
       # Security analyzer (gixy-ng, the maintained fork of Yandex's gixy).
       # Skipped: hsts_header fires on the port-80 redirect server, where

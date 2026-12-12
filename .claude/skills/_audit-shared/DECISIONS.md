@@ -311,10 +311,13 @@ for a person's approval).
 Branch protection requires the status checks but leaves "Require branches to
 be up to date before merging" off. On, every merge put every other open PR
 behind, each needing a rebase and a ten-minute CI run. Git still refuses a
-conflicting PR, and CI runs on `main` after every merge and nightly. The risk
-accepted: two PRs that each pass alone can break together, and the deploy
-timer can ship `main` before its CI reports; `deploy.sh` rolls back a release
-that does not start. A merge queue is offered only to organisation-owned
+conflicting PR, and since CI no longer runs on `main` after a merge (below,
+"CI runs on pull requests"), a PR that is behind `main` gets `main` merged
+into it and passes `./ci-local.sh` before it is merged (user, 2026-12-11),
+which costs no Actions minutes. The risk accepted: that rule is followed by
+hand, so a PR merged behind without it can land a combination no run tested,
+found only by the weekly run; and `deploy.sh` rolls back a release that does
+not start. A merge queue is offered only to organisation-owned
 repositories. *Revisit when:* several people merge in parallel, or the
 repository moves to an organisation (then use a merge queue).
 
@@ -511,6 +514,21 @@ and still misses other output contexts.
 environment. Adding CORS would only widen what can call the API.
 
 ## Tooling and dependencies
+
+**CI runs on pull requests and on demand, not on a push to `main`; the drift
+check weekly, not nightly** (user, 2026-12-11, as in the first app built from
+the template, whose Actions minutes ran out). A pull request cost about 25
+billable minutes (each job rounded up), the run on its merge as much again,
+and the nightly run about 16 a day. A pull request's run already tested the
+code its merge puts on `main`, as long as it was up to date, so that second
+run bought nothing, and base images rarely drift overnight. Changes are
+batched on one branch, checked with `./ci-local.sh` (the same jobs, on the
+working tree), and sent as one pull request; one behind `main` is brought up
+to date and passes `./ci-local.sh` before it is merged (README, "Continuous
+Integration"). Apps made from the template inherit the triggers. Accepted:
+nothing checks `main` itself between weekly runs, and the deploy timer ships
+each merge unchecked. *Revisit when:* several people merge in parallel (then
+a merge queue), or Actions minutes stop being scarce.
 
 **Library choices kept on purpose.** Each was weighed against the
 alternative named; *Revisit when* is per item.
