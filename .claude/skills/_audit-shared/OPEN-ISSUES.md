@@ -9,10 +9,10 @@ discussions). **Keep it current:**
 - Add an issue the moment it comes up, in the group where it fits. Merge it
   into an existing issue when the two should be fixed together.
 - Discuss before acting on one: decide what to fix, what to record in
-  `DECISIONS.md` (next to this file) as a deliberate trade-off, and what to
+  `docs/decisions/` as a deliberate trade-off, and what to
   leave.
 
-Every audit checks its findings against this file and `DECISIONS.md`
+Every audit checks its findings against this file and `docs/decisions/`
 (`RULES.md`): a finding already listed here is tagged `(open: <issue>)`,
 and the report's recording plan says which issue each new finding joins or
 starts. Severity, where an audit gave one: blocker > high > medium > low >
@@ -40,13 +40,14 @@ real users' data. `docs/deployment.md` has the detail of each.
   (SPF, DKIM, DMARC) and set `EMAIL_URL` and `EMAIL_FROM` ("Sending
   Email"). Send one email end to end, ask for the provider's production
   access, and read its bounce and complaint reports, which the app does
-  not act on (`DECISIONS.md`, "Email").
+  not act on (`docs/decisions/deploy-and-infrastructure.md`, "Email: SMTP to a
+  managed provider").
 - **The password hash's cost (low).** Hashes use scrypt N=2^15,
   Werkzeug's default, below OWASP's 2^17, which costs about 4× the CPU and
   memory (~128 MB per hash). Time a login on the production hardware and
   raise `PASSWORD_HASH_METHOD` (`backend/app/utils/passwords.py`) as far
   as its CPU, memory limit and `PASSWORD_HASH_CONCURRENCY` allow; then
-  delete the scrypt entry in `DECISIONS.md`.
+  delete the scrypt entry in `docs/decisions/auth-and-accounts.md`.
 - **Deploys and backups.** Deploy with `deploy.sh` ("Redeploying"), on a
   timer if you want ("Deploying Automatically"). Dump the database on a
   schedule, copy the dumps off the server with a backup tool, and run one
@@ -63,7 +64,7 @@ real users' data. `docs/deployment.md` has the detail of each.
     so the access string excludes them as the bundled Redis ACL does;
   - that an IPv6 visitor's own address reaches nginx and Flask through
     `X-Forwarded-For` behind a dual-stack load balancer, how far rotating
-    addresses within a /64 dodges the per-address limits (`DECISIONS.md`,
+    addresses within a /64 dodges the per-address limits (`docs/decisions/deploy-and-infrastructure.md`,
     "No IPv6 at the edge"), and whether a network load balancer forwarding
     IPv6 visitors over IPv4 hides their addresses;
   - that the load balancer overwrites `X-Forwarded-Proto`, which

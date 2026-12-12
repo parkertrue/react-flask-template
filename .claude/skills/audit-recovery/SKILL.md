@@ -12,7 +12,8 @@ First read `.claude/skills/_audit-shared/RULES.md` and follow it throughout,
 especially **Boundaries**: this check uses the production-config stack
 (`-p <prod>_audit`). Then read `CLAUDE.md`, plus `SOURCES.md` (its "Start with"
 table's `/audit-recovery` row, and the Redis, MySQL, architecture and ops
-sections it points to) and `DECISIONS.md` from the same folder as RULES.md.
+sections it points to) and `docs/decisions/` (its README,
+`outages-and-failures.md`, `data-stores.md` and `deploy-and-infrastructure.md`).
 
 This check takes about 30 minutes. Give long commands explicit timeouts, and
 wait with until-loops that have deadlines (RULES.md). It runs Docker: record
@@ -83,8 +84,8 @@ Tear the stack down (`down -v`) when finished, even if a drill failed.
 
 - **Backups and restore:** `docs/deployment.md`, "Backups and Restoring",
   gives the dump and both restores; scheduling and off-host copies are left
-  to other tools (DECISIONS.md, "Generic server operations are out of
-  scope"). Follow it exactly on the `<prod>_audit` stack, with `-p <prod>_audit`
+  to other tools (`docs/decisions/deploy-and-infrastructure.md`, "Generic
+  server operations are out of scope"). Follow it exactly on the `<prod>_audit` stack, with `-p <prod>_audit`
   and the scratch env file added to each command: seed data through the
   driver script, dump, change data, restore into the running stack, then
   `down -v` and restore into a fresh volume, running the driver script

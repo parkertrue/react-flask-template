@@ -1,4 +1,4 @@
-"""Every assertion must be able to fail (CLAUDE.md, Test Architecture).
+"""Every assertion must be able to fail (.claude/rules/tests.md).
 
 Scans every test module, and the conftest files whose fixtures and helpers
 assert for the tests, for the hedges that let a test pass whatever the code

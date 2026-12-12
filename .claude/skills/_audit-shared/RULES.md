@@ -22,7 +22,11 @@ leave it closer to bulletproof. In priority order:
 
 ## Sources of truth
 
-- **CLAUDE.md is the spec.** It states how every layer works and why. Check
+- **The CLAUDE.md files are the spec:** the root `CLAUDE.md`, the nested ones
+  and `.claude/rules/*.md` (list them with
+  `git ls-files '*CLAUDE.md' '.claude/rules/*.md'`; a subagent does not load
+  the nested ones by itself, so read those in your scope). Where a skill says
+  CLAUDE.md, it means all of them. They state how every layer works and why. Check
   the code against each claim it makes in your scope. A claim the code doesn't
   honor is a finding: either the code is wrong or CLAUDE.md is stale. Say which,
   with evidence. Do not copy CLAUDE.md's facts into findings as if new.
@@ -30,11 +34,12 @@ leave it closer to bulletproof. In priority order:
   (OWASP, official docs, reference templates). Its table at the end says which
   sources your check starts with. A source's advice is a prompt to check, not
   an order; adopt it only where it fixes a real gap in this app.
-- **`DECISIONS.md`** (next to this file) lists accepted trade-offs and known
-  gaps. Do not report them as findings. Report an entry only if its *Revisit
-  when* condition has come true or the code no longer matches it.
+- **`docs/decisions/`** lists accepted trade-offs and known gaps, one file per
+  area (its `README.md` lists them and gives the entry format); read the ones
+  your scope touches. Do not report them as findings. Report an entry only if
+  its *Revisit when* condition has come true or the code no longer matches it.
 - **`OPEN-ISSUES.md`** (next to this file) is the running list of open
-  work. Check every finding against it and against `DECISIONS.md`. A finding
+  work. Check every finding against it and against `docs/decisions/`. A finding
   either already documents is never relisted. When this run shows something
   material the entry lacks (it is worse, wider, or has new evidence), propose
   an edit to that entry in the *Recording plan* instead, tagged
@@ -54,7 +59,7 @@ Audits are **read-only** with respect to the repository:
 - Do not edit, create or delete tracked files, and do not commit, push, or
   change branches in the main working tree. The only file you write is your
   report (below). That includes `OPEN-ISSUES.md` and
-  `DECISIONS.md`: the report's *Recording plan* proposes what goes in them,
+  `docs/decisions/`: the report's *Recording plan* proposes what goes in them,
   and the main conversation records it once the user approves.
 - **Project names.** `<dev>`, `<test>` and `<prod>` stand for the `name:` at
   the top of `docker-compose.dev.yml`, `docker-compose.test.yml` and
@@ -260,7 +265,7 @@ Timings: start HH:MM, first container HH:MM, last teardown HH:MM, end HH:MM
 Read the most recent earlier report for this check in `temp/audits/`; if
 there is none, write "First run." and nothing else here.
 New: IDs not in the last report. Excluded: what this run saw that
-OPEN-ISSUES.md or DECISIONS.md already documents, one line each (the issue
+OPEN-ISSUES.md or `docs/decisions/` already documents, one line each (the issue
 or entry, and whether this run adds anything material). Resolved: the
 earlier findings that are now fixed.
 Recurring: IDs also in the last report. A finding that was fixed and is
@@ -268,7 +273,7 @@ back says so, and its proposed fix must remove the cause (a guard, a test, or
 a structural change such as one line per rule), not repeat the patch.
 
 ## Proposed PRs
-Every finding not proposed for OPEN-ISSUES.md or DECISIONS.md goes into
+Every finding not proposed for OPEN-ISSUES.md or `docs/decisions/` goes into
 exactly one PR, lows and nits included.
 ### PR 1: <title>
 Fixes: <IDs>
@@ -286,14 +291,14 @@ the recommended one first, and what each changes. "None." if there are none.
 |---|---|---|
 | INFRA-1 | high | PR 1 |
 | INFRA-2 | low | OPEN-ISSUES.md: <existing issue it merges into>, or new issue under <group> |
-| INFRA-3 | nit | DECISIONS.md: new entry (below), or amends "<entry title>" |
+| INFRA-3 | nit | docs/decisions/<file>.md: new entry (below), or amends "<entry title>" |
 
 Edits to documented entries (excluded items with something material to
 add): one line each, `(open: <issue>)` or `(decided: <entry>)`, and the text
 to add. "None." if there are none.
 
-## Proposed DECISIONS.md entries
-Findings that look deliberate: the entry you would add, for the user to accept or reject.
+## Proposed decision entries
+Findings that look deliberate: the entry you would add and the `docs/decisions/` file it goes in, for the user to accept or reject.
 
 ## Verified
 Short bullets of important claims you checked and found true (one line each).
@@ -311,7 +316,7 @@ says why.
 
 **Recording plan:** one row per finding, every ID in *Findings* exactly
 once; check the count matches the Counts line. A finding in a PR is
-recorded with that PR; one that overlaps an issue in OPEN-ISSUES.md or a DECISIONS.md
+recorded with that PR; one that overlaps an issue in OPEN-ISSUES.md or a `docs/decisions/`
 entry is combined with it rather than added beside it.
 
 **Timings:** run `date +%H:%M` when you start, just before your first
@@ -342,7 +347,7 @@ holds the detail):
 2. Grouped by proposed PR: its title, then every finding it fixes, one line
    each with its own ID (never a range, never folded into another's line),
    then any decision that shapes that PR, in full, right there.
-3. The same for the findings going to OPEN-ISSUES.md and to DECISIONS.md,
+3. The same for the findings going to OPEN-ISSUES.md and to `docs/decisions/`,
    each group with its decisions.
 4. The report path, and a request to answer the decisions so the findings
    can be recorded as the *Recording plan* says.

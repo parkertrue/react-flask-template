@@ -29,7 +29,8 @@ def test_hash_round_trips(app):
 
 def test_production_hashes_at_werkzeugs_scrypt_cost(app, monkeypatch):
     """The unit tests hash cheaply (cheap_password_hashing); the app does
-    not. A change of cost is a decision (DECISIONS.md), so it fails here."""
+    not. A change of cost is a decision (docs/decisions/auth-and-accounts.md),
+    so it fails here."""
     monkeypatch.setattr(passwords, 'PASSWORD_HASH_METHOD', PRODUCTION_HASH_METHOD)
 
     assert hash_password('TestPassword123').startswith('scrypt:32768:8:1$')

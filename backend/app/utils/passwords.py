@@ -7,7 +7,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 
 # Werkzeug's default spelled out, scrypt:32768:8:1 today. Raise the cost here
-# (DECISIONS.md, on production hardware) and the dummy hash below follows.
+# (docs/decisions/auth-and-accounts.md, on production hardware) and the dummy
+# hash below follows.
 PASSWORD_HASH_METHOD = 'scrypt'
 
 # Login checks an unknown email against this, so it takes as long as a wrong

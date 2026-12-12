@@ -9,8 +9,9 @@ context: fork
 # /audit-infra
 
 First read `.claude/skills/_audit-shared/RULES.md` and follow it throughout.
-Then read `CLAUDE.md`, plus `SOURCES.md` and `DECISIONS.md` from the same
-folder as RULES.md. This check runs Docker: record all four Timings
+Then read `CLAUDE.md`, plus `SOURCES.md` from the same folder as RULES.md,
+and `docs/decisions/` (its README, `deploy-and-infrastructure.md`,
+`data-stores.md`, `rate-limits.md` and `outages-and-failures.md`). This check runs Docker: record all four Timings
 (RULES.md, Report).
 
 **Scope:** `$ARGUMENTS`. If empty, cover every layer below. If it names
@@ -42,7 +43,7 @@ Files: `.env.dev`, `.env.test`, `.env.prod.example`, `backend/app/config.py`,
 - Is every variable in an env file read by something (`os.getenv`, or `${VAR}`
   in a compose file)? Is any set to its code default (redundant)?
 - Does every variable the app requires reach it in each environment
-  (CLAUDE.md's Naming Conventions table)? Are they listed explicitly, never via
+  (`.claude/rules/core.md`'s Naming Conventions table)? Are they listed explicitly, never via
   `env_file:`? Does only the `db` service get the root password, and only
   `migrate` the migration URL? Does only the worker get `EMAIL_URL`,
   `EMAIL_FROM`, `SERVER_NAME` and `APP_URL`, and does each secret it and
@@ -101,7 +102,7 @@ Files: `backend/Dockerfile`, `backend/entrypoint.sh`, `backend/worker.py`,
 - Do image majors match the CI runtimes (`setup-node`, `setup-python`
   versions in `.github/workflows/`) and each other? Are they all supported
   (not end-of-life) releases?
-- Are dev, test and production consistent in naming (CLAUDE.md table) and
+- Are dev, test and production consistent in naming (`.claude/rules/core.md`'s table) and
   image versions?
 
 ### deploy: deploys and rollbacks

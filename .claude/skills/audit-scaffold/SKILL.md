@@ -9,8 +9,8 @@ context: fork
 
 First read `.claude/skills/_audit-shared/RULES.md` and follow it throughout
 (especially the worktree notes under **Environment**). Then read `CLAUDE.md`,
-`README.md`'s "Starting a New App" section, and `DECISIONS.md` from the
-same folder as RULES.md. This check runs Docker: record all four Timings
+`README.md`'s "Starting a New App" section, and `docs/decisions/` (its
+README and every area file). This check runs Docker: record all four Timings
 (RULES.md, Report).
 
 The template's promise is that a new app starts by renaming notes into its
@@ -48,8 +48,8 @@ cause. Then grep for leftovers (`notes?`, `Note`, `health`, excluding
 
 **The stand-in feature:** in step 2, take the "rename it" route and turn
 notes into a `bookmarks` resource (`url` and `title`, owned by a user,
-cursor-paginated list, create), following CLAUDE.md's "Building a
-Feature" (model, schema, routes, service, hook, page, unit
+cursor-paginated list, create), following `.claude/rules/feature-backend.md` and
+`feature-frontend.md` (model, schema, routes, service, hook, page, unit
 tests, and its E2E spec, ported and linted), with a job of its own
 (`@job(bookmarks_bp)`, queued on create, sending an email), tested with
 the `jobs` and `outbox` fixtures. After each schema change, run

@@ -1,0 +1,12 @@
+# `backend/app/account/`
+
+The signed-in user's own account (`GET /api/account`). Every app keeps it, so shared tests use it as their logged-in route; account settings belong here. It imports no feature: the data export reads what the features registered in `utils/exports.py`.
+
+- **Sessions** (ASVS 7.5.2): the account lists its live sessions and can end one; another account's session id is a 404 like a missing one, and the ended device's access stops at its next request.
+- **Data export** (GDPR access and portability): everything the app keeps on the user, built in one unpaginated request, which every feature's per-user cap keeps bounded. It answers 503 while Redis is down rather than a file without the sessions, and asks for no password, since a session can read all of it through the other routes anyway (docs/decisions/auth-and-accounts.md).
+- **Deletion** is a POST, since some proxies drop a DELETE's body. A wrong password is 403 `WRONG_PASSWORD`, not a 401, which the client would take for an ended session. It revokes every session first (503 with nothing deleted if Redis cannot), then deletes the `users` row in one statement, which cascades to every feature's rows.
+- **Email change** (GDPR Art. 16) takes three routes: ask (password required, 202 whatever the address, like sign-up), complete (no session needed, since the link may be opened on any device; sessions are kept, since tokens name the account by id), and undo, through a link sent to the old address.
+  - The change link's state is a keyed hash of the account's email and `password_state`, taken when the change is asked for, so it stops working once either changes, and a late or replayed job sends nothing. No row stores a pending change.
+  - The undo link's state is the account's id and creation time alone, so it still works after whoever made the change resets the password or changes the address again. Undo ends every session and replaces the password with a random one, so every pending link and the password the other person knows stop working; its page sends the owner on to reset the password.
+  - Link lifetimes (`EMAIL_CHANGE_LINK_HOURS`, the undo's 7 days) are mirrored in the frontend's `authService.ts`.
+- **Password change**: a wrong current password is 403 and counts in login's budget of wrong passwords (`account_password_limit`); the change ends every session and writes the hash only while the old one is still there, then answers this device a fresh login through `issue_tokens`, since every earlier token is refused.

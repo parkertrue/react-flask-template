@@ -9,8 +9,8 @@ context: fork
 # /audit-legal
 
 First read `.claude/skills/_audit-shared/RULES.md` and follow it throughout.
-Then read `CLAUDE.md`, `README.md`, `docs/personal-data.md`, and `DECISIONS.md` from the same folder
-as RULES.md.
+Then read `CLAUDE.md`, `README.md`, `docs/personal-data.md`, and `docs/decisions/` (its README and
+`licensing.md`).
 
 **Scope:** `$ARGUMENTS`, one or more part names. If empty, run all six parts.
 
@@ -57,7 +57,7 @@ as RULES.md.
 
 - **The template's own license.** Is a `LICENSE` file tracked, does README
   name it, and does `package.json` (`license`) agree with the license
-  DECISIONS.md records? Without one, nobody may reuse the code.
+  `docs/decisions/licensing.md` records? Without one, nobody may reuse the code.
 - **Dependency licenses.** Inventory every runtime and dev dependency with
   its SPDX license:
   - Python: install `pip-licenses` into a throwaway venv in your scratch
