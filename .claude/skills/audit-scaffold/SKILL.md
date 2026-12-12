@@ -48,8 +48,8 @@ cause. Then grep for leftovers (`notes?`, `Note`, `health`, excluding
 
 **The stand-in feature:** in step 2, take the "rename it" route and turn
 notes into a `bookmarks` resource (`url` and `title`, owned by a user,
-cursor-paginated list, create), following CLAUDE.md's "Building a
-Feature" (model, schema, routes, service, hook, page, unit
+cursor-paginated list, create), following `.claude/rules/feature-backend.md` and
+`feature-frontend.md` (model, schema, routes, service, hook, page, unit
 tests, and its E2E spec, ported and linted), with a job of its own
 (`@job(bookmarks_bp)`, queued on create, sending an email), tested with
 the `jobs` and `outbox` fixtures. After each schema change, run

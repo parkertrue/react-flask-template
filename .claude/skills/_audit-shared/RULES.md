@@ -22,7 +22,11 @@ leave it closer to bulletproof. In priority order:
 
 ## Sources of truth
 
-- **CLAUDE.md is the spec.** It states how every layer works and why. Check
+- **The CLAUDE.md files are the spec:** the root `CLAUDE.md`, the nested ones
+  and `.claude/rules/*.md` (list them with
+  `git ls-files '*CLAUDE.md' '.claude/rules/*.md'`; a subagent does not load
+  the nested ones by itself, so read those in your scope). Where a skill says
+  CLAUDE.md, it means all of them. They state how every layer works and why. Check
   the code against each claim it makes in your scope. A claim the code doesn't
   honor is a finding: either the code is wrong or CLAUDE.md is stale. Say which,
   with evidence. Do not copy CLAUDE.md's facts into findings as if new.

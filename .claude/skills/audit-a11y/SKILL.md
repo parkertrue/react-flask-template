@@ -8,8 +8,7 @@ context: fork
 # /audit-a11y
 
 First read `.claude/skills/_audit-shared/RULES.md` and follow it throughout.
-Then read `CLAUDE.md` (its **Accessibility (WCAG 2.2 AA)** paragraph is the
-spec), plus `SOURCES.md` (React / frontend, Accessibility) and `DECISIONS.md`
+Then read `.claude/rules/accessibility.md` (the spec), plus `SOURCES.md` (React / frontend, Accessibility) and `DECISIONS.md`
 from the same folder as RULES.md. This check runs Docker: record all four
 Timings (RULES.md, Report).
 

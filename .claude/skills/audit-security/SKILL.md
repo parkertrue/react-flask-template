@@ -40,10 +40,10 @@ this app and record what each one turns up:
   (`GET`/`DELETE /api/account/sessions`): another account's session id
   answers 404, device names come from `ua-parser`, and the raw User-Agent
   is never kept. Cover every route `flask routes` lists and every flow
-  CLAUDE.md's `auth/` and `account/` bullets describe, not only those
+  `backend/app/auth/CLAUDE.md` and `backend/app/account/CLAUDE.md` describe, not only those
   named here.
 - **Access control:** every route that touches user data requires a token
-  and scopes queries to `current_user` (for every owned resource, CLAUDE.md's "Building a Feature": try reading
+  and scopes queries to `current_user` (for every owned resource, `.claude/rules/feature-backend.md`: try reading
   or paginating another user's rows via the cursor, and `PUT`/`DELETE` on
   another user's row by id, `/api/notes` in the template: both must answer
   404 exactly like a missing id). Lint refuses
@@ -236,7 +236,7 @@ Tear the test stack down. Then, **for the rate-limit probes only**, bring up
 the production-config stack (RULES.md, its mail sink included, or the
 worker refuses to start): the test stack runs `IntegrationConfig`, which
 turns Flask's limits off and trusts no proxy. Besides login's below, probe
-every limit CLAUDE.md's `auth/` bullet lists (the routes and their
+every limit `backend/app/auth/CLAUDE.md` lists (the routes and their
 budgets, read from the decorators in `auth/routes.py` and
 `account/routes.py`), the per-address email budgets included: register's,
 which the email change's new address shares (`emails_to_address_limit`), and

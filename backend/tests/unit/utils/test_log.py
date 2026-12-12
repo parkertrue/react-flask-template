@@ -129,7 +129,7 @@ def logged_events():
                    for name in re.findall(pattern, source.read_text(encoding='utf-8'))})
 
 
-@pytest.mark.parametrize('doc', ['docs/deployment.md', 'CLAUDE.md'])
+@pytest.mark.parametrize('doc', ['docs/deployment.md', 'backend/app/utils/CLAUDE.md'])
 def test_every_security_event_is_documented(doc):
     """An operator reads the events' names there to search the log for
     them; one left out goes unwatched"""

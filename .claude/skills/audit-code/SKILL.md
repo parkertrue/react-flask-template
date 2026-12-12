@@ -9,8 +9,9 @@ context: fork
 # /audit-code
 
 First read `.claude/skills/_audit-shared/RULES.md` and follow it throughout.
-Then read `CLAUDE.md` (its **Naming Conventions** and the folder rules under
-**Architecture** are the spec here), plus `DECISIONS.md` from the same folder
+Then read the CLAUDE.md files (Naming Conventions in `.claude/rules/core.md`
+and the folder rules in `backend/CLAUDE.md` and `frontend/CLAUDE.md` are the
+spec here), plus `DECISIONS.md` from the same folder
 as RULES.md.
 
 **Scope:** `$ARGUMENTS`, one or more part names. If empty, run all five parts.
