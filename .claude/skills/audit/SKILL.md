@@ -76,6 +76,30 @@ above and ask which tier to run. Do not guess.
 4. While they run, tell the user what is running and what is queued. Do not
    predict results.
 
+- **Known recipe problems:** if a Docker check's recipe is known to trip
+  (something a recent run hit and RULES.md does not yet cover), say so in
+  that check's prompt.
+- **A check cut off** (the host suspends, an API session limit): resume that
+  same subagent with `SendMessage` instead of starting it over; the results
+  it recorded survive.
+- **One check on its own:** the `/audit-*` skills are
+  `disable-model-invocation`, so only the user can type them. When the user
+  asks Claude to run one, launch a `general-purpose` subagent with the
+  prompt above (scope as the user gave it) and tell it to follow that
+  check's `SKILL.md` exactly.
+- **The Docker checks stay one at a time:** a lock letting two share the
+  stack was measured and declined (it would save under half an hour of a
+  release run).
+
+## Reading reports
+
+The reports in `temp/audits/` (gitignored) hold the evidence and the exact
+suggested fixes: read the report before acting on one of its findings, and
+name the report IDs in the issue or PR that acts on them. Each run numbers
+its findings afresh, so the same ID in an older report is a different
+finding; `LEGAL-*` and `DOCS-*` keep counting up across reports. An `F-*`
+ID is one found during other work, not by an audit.
+
 ## Consolidating
 
 When every check has finished, read each check's report file (not just the

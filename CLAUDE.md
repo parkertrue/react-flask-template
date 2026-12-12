@@ -12,8 +12,10 @@ Request flow: Browser → Nginx (port 80/443) → static React assets or `/api/*
 
 This file holds what every session needs. The rest loads when it applies:
 - `.claude/rules/core.md` (always loaded): environment setup, the dev workflow, the test, lint and build commands, naming conventions.
+- `.claude/rules/docker-stacks.md` (always loaded): only the main checkout starts Docker stacks.
 - Nested `CLAUDE.md` files, read when Claude works in their folder: `backend/`, `backend/app/{auth,account,utils,notes}/`, `backend/tests/`, `frontend/`, `frontend/src/{auth,pages}/`, `frontend/e2e/`, `nginx/`.
 - `.claude/rules/*.md` with `paths:`, read when Claude works on a matching file: building a feature (`feature-backend.md`, `feature-frontend.md`), schemas and the generated types, calling another server, accessibility, tests, compose and deploy, CI.
+- Skills in `.claude/skills/`, loaded when their task comes up: `mutation-check` (proving a test can fail), `test-stack` (E2E stack reuse, drills, smoke runs), and the audits below.
 - `.claude/settings.json`: the shared permissions and hooks (lint each edited file, type-check before a turn ends, ask before production commands), described in `core.md`.
 
 These files state rules, reasons, pitfalls and the tests that enforce them, not what the code already says: read the code for that.
