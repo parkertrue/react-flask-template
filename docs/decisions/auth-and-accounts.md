@@ -19,8 +19,8 @@ the old ones while a password change replaces them.
 **scrypt at Werkzeug's default cost.** Password hashes use `scrypt:32768:8:1`
 (N=2^15), below OWASP's N=2^17. Raising it costs about 4× the CPU and memory
 per hash (~128 MB), which has to be sized against the real server's CPU,
-memory limit and `PASSWORD_HASH_CONCURRENCY` (`OPEN-ISSUES.md`, Production
-to-dos). *Revisit when:* the app runs on its production hardware.
+memory limit and `PASSWORD_HASH_CONCURRENCY` (`docs/deployment.md`,
+"Before Going Live"). *Revisit when:* the app runs on its production hardware.
 
 **A breached-password check that fails open** (user, 2026-11-09). Sign-up, a
 password reset and a password change check a new password against Pwned

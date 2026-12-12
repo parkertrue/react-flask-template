@@ -109,7 +109,7 @@ Tear the stack down (`down -v`) when finished, even if a drill failed.
 - **Operator documentation:** do README and `docs/deployment.md` tell an operator how to restart,
   roll back a bad deploy, back up and restore, rotate secrets, and read
   logs? Certificate renewal waits for a real deployment
-  (OPEN-ISSUES.md, Production to-dos), so a missing renewal step is a finding only
+  (`docs/deployment.md`, "Before Going Live"), so a missing renewal step is a finding only
   where the docs present it as covered, or give one that is wrong.
 
 ## Out of scope

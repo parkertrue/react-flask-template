@@ -57,12 +57,12 @@ npm install
 
 `./dev-setup.sh`, from the repository's root, does the backend and frontend steps above in one go; run it again in each new worktree, or after the locks change.
 
-If you work with Claude Code, also create `CLAUDE.local.md` at the repository's root (gitignored) for what is yours alone and would mean nothing to anyone else: your servers and how to reach them, the current state (branch, last merge, test counts on `main`), and how you like to work. Claude Code loads it at the start of every session, and `.worktreeinclude` copies it into each new worktree; update its State in the main checkout only. How your machine differs (OS, shell quirks) belongs in a rule of your own under `~/.claude/rules/`, which every repository on that machine loads. Issues never go there: every open issue is in `.claude/skills/_audit-shared/OPEN-ISSUES.md`. A start:
+If you work with Claude Code, also create `CLAUDE.local.md` at the repository's root (gitignored) for what is yours alone and would mean nothing to anyone else: your servers and how to reach them, the current state (branch, last merge, test counts on `main`), and how you like to work. Claude Code loads it at the start of every session, and `.worktreeinclude` copies it into each new worktree; update its State in the main checkout only. How your machine differs (OS, shell quirks) belongs in a rule of your own under `~/.claude/rules/`, which every repository on that machine loads. Issues never go there: every open issue is a GitHub issue. A start:
 
 ```markdown
 # Local notes
 
-Read `.claude/skills/_audit-shared/OPEN-ISSUES.md` before starting.
+Read the open issues (`gh issue list`) before starting.
 
 ## State
 ## How I work
@@ -143,6 +143,19 @@ GitHub Actions runs lint, every test suite and config checks on each pull reques
 To stop a failing check from merging, require these status checks on `main` (Settings > Branches): Backend unit, Frontend unit, Scaffold, Compose files, Workflows, Dockerfiles, Nginx config, Backend integration, Platform smoke, Deploy smoke and Playwright E2E.
 Leave "Require branches to be up to date before merging" off: with it on, each merge sends every other open PR back for a rebase and a full CI run. Since nothing runs after a merge, merge a pull request that is behind `main` only once `main` is merged into it and it passes `./ci-local.sh` (or its rerun checks), so what two pull requests break together is caught before it lands.
 
+Open work is tracked as GitHub issues (`CLAUDE.md`, "Issues"). A new repository has only GitHub's default labels; create the ones the audits and the issues use:
+
+```bash
+gh label create feature --color a2eeef --description "New behavior"
+gh label create audit --color 5319e7 --description "Found by an audit"
+gh label create decision-needed --color fbca04 --description "Waits on a choice"
+gh label create sev:blocker --color b60205 --description "Audit severity"
+gh label create sev:high --color d93f0b --description "Audit severity"
+gh label create sev:medium --color e99695 --description "Audit severity"
+gh label create sev:low --color f9d0c4 --description "Audit severity"
+gh label create sev:nit --color ededed --description "Audit severity"
+```
+
 ---
 
 ## Production
@@ -215,7 +228,7 @@ git push -u origin main
 
 The template stays a remote, so its later fixes merge in like any branch ([Taking Template Fixes](#taking-template-fixes)). GitHub's "Use this template" button makes a copy with no shared history, which can only take them by hand: use it only for a copy you will never update. Then set up the repository as [Continuous Integration](#continuous-integration) says: Dependabot alerts and security updates, and the required status checks.
 
-**Before you start:** decide what the app does, who uses it and its first feature, and add an issue to `.claude/skills/_audit-shared/OPEN-ISSUES.md` for each piece of work that comes out of it. The steps below replace notes with that first feature.
+**Before you start:** decide what the app does, who uses it and its first feature, and open a GitHub issue for each piece of work that comes out of it. The steps below replace notes with that first feature.
 
 **Steps:**
 
@@ -237,7 +250,7 @@ The template stays a remote, so its later fixes merge in like any branch ([Takin
 
    Upgrade first: Alembic only writes a migration against an up-to-date database. In the generated file, keep only the `op.drop_table(...)` lines in `downgrade()`: MySQL will not drop an index that a foreign key uses, and dropping the table drops its indexes anyway. Then run `./run_tests.sh integration`, whose `test_migrations.py` checks that the migrations match the models and undo cleanly.
 5. Name the app, without using anyone else's trademark, in three places: `APP_NAME` in `frontend/src/appInfo.ts`, the `<title>` in `frontend/index.html`, and `APP_NAME` in `backend/app/config.py`, which the backend introduces itself by (a test checks that the three match, and that no other code or test writes the name). Describe it in `APP_TAGLINE` beside the name. Put the name in the sender of the emails the app sends: `EMAIL_FROM` in `.env.dev` and `.env.test`, and in your `.env.prod`. Replace the placeholder icon, `frontend/public/favicon.svg`.
-6. Rewrite this README, `docs/` (all but `docs/decisions/`, below), the `CLAUDE.md` files and `.claude/rules/` for your app, keeping `.claude/rules/feature-backend.md` and `feature-frontend.md` for your next features with their examples pointing at your own, and choose its license: replace `LICENSE` and the `license` field in `frontend/package.json`, then run `npm install` in `frontend/` so `package-lock.json` matches (the template is MIT-0, so your app owes it no notice). Delete `.claude/skills/audit-scaffold/`, which acts out these steps on the template, and remove it from `/audit`'s `periodic` tier and Docker order (`.claude/skills/audit/SKILL.md`); keep the other audits in `.claude/skills/` (they read the project names from the compose files and name notes only as an example), replacing `_audit-shared/RULES.md`'s priority 4, which is the template's alone, with your app's own top rule or dropping it, and removing the other references to `audit-scaffold` and the Scaffold job; or delete them. Keep `.claude/skills/_audit-shared/OPEN-ISSUES.md` as your app's list of open work, starting with its production to-dos, and `docs/decisions/` as its accepted trade-offs, deleting the entries that no longer apply to it.
+6. Rewrite this README, `docs/` (all but `docs/decisions/`, below), the `CLAUDE.md` files and `.claude/rules/` for your app, keeping `.claude/rules/feature-backend.md` and `feature-frontend.md` for your next features with their examples pointing at your own, and choose its license: replace `LICENSE` and the `license` field in `frontend/package.json`, then run `npm install` in `frontend/` so `package-lock.json` matches (the template is MIT-0, so your app owes it no notice). Delete `.claude/skills/audit-scaffold/`, which acts out these steps on the template, and remove it from `/audit`'s `periodic` tier and Docker order (`.claude/skills/audit/SKILL.md`); keep the other audits in `.claude/skills/` (they read the project names from the compose files and name notes only as an example), replacing `_audit-shared/RULES.md`'s priority 4, which is the template's alone, with your app's own top rule or dropping it, and removing the other references to `audit-scaffold` and the Scaffold job; or delete them. Open an issue in your app's repository for each item of `docs/deployment.md`'s "Before Going Live" that applies to it, and keep `docs/decisions/` as its accepted trade-offs, deleting the entries that no longer apply to it.
 7. Write the legal pages and work through the "Before launch" list in [docs/personal-data.md](docs/personal-data.md).
 
 ### Taking Template Fixes

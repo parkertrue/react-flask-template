@@ -7,7 +7,7 @@ matches the entry (then the entry is stale and that is the finding).
 
 Add an entry when a finding is deliberately kept as-is, in the file it
 fits. Delete one when the code changes so it no longer applies. Open work
-belongs in `.claude/skills/_audit-shared/OPEN-ISSUES.md`, not here.
+is a GitHub issue, not an entry here.
 
 In a *Revisit when*, "a deployment", "a real server" and "production" mean
 one that serves real users and holds their data. A server the maintainer runs

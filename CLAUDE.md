@@ -17,9 +17,13 @@ This file holds what every session needs. The rest loads when it applies:
 
 These files state rules, reasons, pitfalls and the tests that enforce them, not what the code already says: read the code for that.
 
+## Issues
+
+Open work (bugs, features, audit findings, questions to settle) is a GitHub issue, read and written with `gh`. An issue's body is its spec: what, why, and how we will know it is done; for anything non-trivial, interview the user and write the body before work starts. Create, edit, comment on or close an issue only once the user approves. Before acting on one, decide with the user what to fix, what to record in `docs/decisions/` as a deliberate trade-off, and what to leave. A pull request closes its issue with `Closes #N` in its description. What every deployment does before real users arrive is a checklist, not issues: `docs/deployment.md`, "Before Going Live".
+
 ## Audits
 
-Skills in `.claude/skills/` audit the template, on demand only, never automatically (`.claude/skills/audit/SKILL.md` lists them). Each check runs in its own subagent, changes nothing, writes its findings to `temp/audits/YYYY-MM-DD-<check>.md`, and proposes the PRs that would fix them and where each finding is to be recorded (`OPEN-ISSUES.md` or `docs/decisions/`), which the main conversation does once the user approves.
+Skills in `.claude/skills/` audit the template, on demand only, never automatically (`.claude/skills/audit/SKILL.md` lists them). Each check runs in its own subagent, changes nothing, writes its findings to `temp/audits/YYYY-MM-DD-<check>.md`, and proposes the PRs that would fix them and where each finding is to be recorded (an issue or `docs/decisions/`), which the main conversation does once the user approves.
 
 When a finding is kept on purpose, record it in its area's file under `docs/decisions/`; when a finding could be caught mechanically, add the lint rule, test or CI job instead of more prompt text. What is yours alone (your servers, the current state, how you work) goes in a gitignored `CLAUDE.local.md`, and your machine's quirks in a rule under `~/.claude/rules/` (README, "One-Time Setup").
 
