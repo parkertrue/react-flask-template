@@ -7,8 +7,9 @@ with decoys, so the answer's size tells nothing), which are compared here.
 The password, and its full hash, never leave.
 
 Fails open: an outage or a slow answer lets the password through, logged,
-rather than stop a new password (DECISIONS.md). Production checks by default;
-elsewhere only when PWNED_PASSWORDS_URL is set (config.py).
+rather than stop a new password (docs/decisions/auth-and-accounts.md).
+Production checks by default; elsewhere only when PWNED_PASSWORDS_URL is set
+(config.py).
 """
 import hashlib
 import urllib.request

@@ -23,6 +23,6 @@
 
 ## Upstream and headers
 
-- The backend upstream is a fixed address on the edge network, with no DNS: a recreated backend takes the same address and is reached the moment it listens, where a lookup by name could fail mid-swap and leave nginx without it for about 30s. That allows one backend container (DECISIONS.md).
+- The backend upstream is a fixed address on the edge network, with no DNS: a recreated backend takes the same address and is reached the moment it listens, where a lookup by name could fail mid-swap and leave nginx without it for about 30s. That allows one backend container (docs/decisions/deploy-and-infrastructure.md).
 - Every location includes `security_headers.conf`, directly or through `resource_headers.conf`, because a location that declares its own `add_header` inherits none from the server block.
 - Everything but the page (the API, its JSON errors, `/assets/`) gets `resource_headers.conf`'s CSP that allows nothing, so a response opened directly in a tab cannot run scripts or be framed. Files in `public/` are served by `/` with the page's CSP.

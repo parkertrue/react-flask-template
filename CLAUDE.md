@@ -19,9 +19,9 @@ These files state rules, reasons, pitfalls and the tests that enforce them, not 
 
 ## Audits
 
-Skills in `.claude/skills/` audit the template, on demand only, never automatically (`.claude/skills/audit/SKILL.md` lists them). Each check runs in its own subagent, changes nothing, writes its findings to `temp/audits/YYYY-MM-DD-<check>.md`, and proposes the PRs that would fix them and where each finding is to be recorded (`OPEN-ISSUES.md` or `DECISIONS.md`), which the main conversation does once the user approves.
+Skills in `.claude/skills/` audit the template, on demand only, never automatically (`.claude/skills/audit/SKILL.md` lists them). Each check runs in its own subagent, changes nothing, writes its findings to `temp/audits/YYYY-MM-DD-<check>.md`, and proposes the PRs that would fix them and where each finding is to be recorded (`OPEN-ISSUES.md` or `docs/decisions/`), which the main conversation does once the user approves.
 
-When a finding is kept on purpose, record it in `DECISIONS.md`; when a finding could be caught mechanically, add the lint rule, test or CI job instead of more prompt text. What is yours alone (your servers, the current state, how you work) goes in a gitignored `CLAUDE.local.md`, and your machine's quirks in a rule under `~/.claude/rules/` (README, "One-Time Setup").
+When a finding is kept on purpose, record it in its area's file under `docs/decisions/`; when a finding could be caught mechanically, add the lint rule, test or CI job instead of more prompt text. What is yours alone (your servers, the current state, how you work) goes in a gitignored `CLAUDE.local.md`, and your machine's quirks in a rule under `~/.claude/rules/` (README, "One-Time Setup").
 
 ## Starting a New App From This Template
 

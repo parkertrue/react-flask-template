@@ -134,7 +134,8 @@ services:
     # nor any command of the modules the image loads (search, JSON, time
     # series, probabilistic), which @dangerous does not cover. The worker's
     # user may touch the job queue (dramatiq and dramatiq:*) alone, and run one dangerous
-    # command, KEYS, which the queue's upkeep calls (DECISIONS.md).
+    # command, KEYS, which the queue's upkeep calls
+    # (docs/decisions/deploy-and-infrastructure.md).
     # A list, not one string: compose would read the ">" before the password
     # as a shell redirect and silently drop every argument after it.
     command:
@@ -387,7 +388,7 @@ services:
       - /run
     # IPv4 only: edge has no IPv6, so on [::] Docker's proxy would relay
     # every IPv6 visitor from the gateway's address, one shared rate-limit
-    # bucket (DECISIONS.md, check_compose.py)
+    # bucket (docs/decisions/deploy-and-infrastructure.md, check_compose.py)
     ports:
       - "0.0.0.0:80:80"
       - "0.0.0.0:443:443"

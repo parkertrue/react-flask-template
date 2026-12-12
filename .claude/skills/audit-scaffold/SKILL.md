@@ -9,8 +9,8 @@ context: fork
 
 First read `.claude/skills/_audit-shared/RULES.md` and follow it throughout
 (especially the worktree notes under **Environment**). Then read `CLAUDE.md`,
-`README.md`'s "Starting a New App" section, and `DECISIONS.md` from the
-same folder as RULES.md. This check runs Docker: record all four Timings
+`README.md`'s "Starting a New App" section, and `docs/decisions/` (its
+README and every area file). This check runs Docker: record all four Timings
 (RULES.md, Report).
 
 The template's promise is that a new app starts by renaming notes into its

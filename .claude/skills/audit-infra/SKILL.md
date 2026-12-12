@@ -9,8 +9,9 @@ context: fork
 # /audit-infra
 
 First read `.claude/skills/_audit-shared/RULES.md` and follow it throughout.
-Then read `CLAUDE.md`, plus `SOURCES.md` and `DECISIONS.md` from the same
-folder as RULES.md. This check runs Docker: record all four Timings
+Then read `CLAUDE.md`, plus `SOURCES.md` from the same folder as RULES.md,
+and `docs/decisions/` (its README, `deploy-and-infrastructure.md`,
+`data-stores.md`, `rate-limits.md` and `outages-and-failures.md`). This check runs Docker: record all four Timings
 (RULES.md, Report).
 
 **Scope:** `$ARGUMENTS`. If empty, cover every layer below. If it names
