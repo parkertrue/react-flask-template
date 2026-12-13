@@ -15,6 +15,8 @@ the `.claude/skills/` files themselves. The entries in `docs/decisions/` are
 checked as RULES.md says (stale or come due), not line by line here. Every factual claim the skills make
 about the repo is in scope (paths, commands, CI triggers, tool usage, scan
 targets), since a wrong claim there makes an audit report a false result.
+That each rule's `paths:` match files and no on-demand file passes 30 KiB is
+`check_claude_files.py`'s to check: run it rather than checking by eye.
 
 ## 1. Every factual claim
 

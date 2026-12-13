@@ -24,10 +24,10 @@ Interview the user, one question at a time: what the app does, who uses it, and 
 
 README's step 6 says to rewrite the docs for the app. For the Claude files:
 - **Rewrite** the root `CLAUDE.md` (what this app is, its top rules) and each nested `CLAUDE.md` for the app's own code; delete those for code that went.
-- **Keep** `.claude/rules/feature-backend.md` and `feature-frontend.md` (their examples pointing at the app's first feature), `docker-stacks.md`, `core.md` (with the app's names), and the other rules while the code they describe stays. A rule's `paths:` must still match files: check each glob with `git ls-files '<glob>'`.
+- **Keep** `.claude/rules/feature-backend.md` and `feature-frontend.md` (their examples pointing at the app's first feature), `docker-stacks.md`, `core.md` (with the app's names), and the other rules while the code they describe stays. A rule's `paths:` must still match files, which `check_claude_files.py` checks.
 - **Keep** `.claude/settings.json`, `.claude/hooks/` and `.github/scripts/check_claude_hooks.sh`, the `mutation-check`, `test-stack`, `add-feature`, `issue`, `run-app` and `take-template-fixes` skills, and the audits, without `audit-scaffold` (README says what to edit with it). This skill goes too: it is for the template's clones only.
 - **The developer's own:** a gitignored `CLAUDE.local.md` (README's "One-Time Setup" says what goes in it).
-- `.github/scripts/check_build_pull.py`, `check_decision_refs.py` and `check_skill_frontmatter.py` pass.
+- `.github/scripts/check_build_pull.py`, `check_decision_refs.py`, `check_skill_frontmatter.py` and `check_claude_files.py` pass.
 
 Then README's last part of step 6: one issue in the app's repository for each item of `docs/deployment.md`'s "Before Going Live" that applies to it. List them for the user first, and open each only once they approve; the checklist stays in `docs/deployment.md` as the reference.
 

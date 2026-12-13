@@ -17,7 +17,7 @@ Run in an app built from this template, with the template as the `template` remo
 README lists the kinds: a file the app deleted, a file it rewrote, the lock files, a migration. For each conflicted file, say which kind it is and how it was resolved. For the Claude files:
 - **`.claude/settings.json`:** take the template's hooks; keep the app's own permissions (a union of both allow and deny lists).
 - **`.claude/hooks/`, `.github/scripts/check_claude_hooks.sh`, and the `mutation-check`, `test-stack`, `issue` and `run-app` skills:** take the template's unless the app changed them; if it did, carry the template's change into the app's version.
-- **The `CLAUDE.md` files, `.claude/rules/`, the audits and `add-feature`** (the app rewrote them): read what the template changed, `git log -p HEAD..template/main -- <file>`, and carry over what applies to the app. A rule's `paths:` must still match the app's files.
+- **The `CLAUDE.md` files, `.claude/rules/`, the audits and `add-feature`** (the app rewrote them): read what the template changed, `git log -p HEAD..template/main -- <file>`, and carry over what applies to the app. A rule's `paths:` must still match the app's files (`check_claude_files.py` checks).
 - **`docs/decisions/`:** add the template's new entries that apply to the app.
 - **A skill or rule the app deleted** (`audit-scaffold`, `start-new-app`): `git rm` it.
 

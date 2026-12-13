@@ -229,6 +229,11 @@ jobs:
       - name: Decision citations
         run: python3 .github/scripts/check_decision_refs.py
 
+      # A rule whose paths: match no file never loads; an on-demand Claude
+      # file over the size limit costs every session that loads it
+      - name: Claude files
+        run: python3 .github/scripts/check_claude_files.py
+
       # Pinned by digest, like hadolint. Dependabot does not watch workflow
       # images, so bump this by hand.
       - name: Shell scripts
