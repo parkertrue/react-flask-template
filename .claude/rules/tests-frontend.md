@@ -18,5 +18,5 @@ Vitest + jsdom. Shared helpers live in `src/test/`; a feature keeps its own fixt
 
 ## Pitfalls
 
-- **TanStack Query under fake timers:** a query's result reaches React through a `setTimeout(0)` set after the fetch settles, which runs only on a later millisecond (`useHealth.test.ts`'s `advance` steps 1 ms past). `useMutation`'s `isPending` clears before the caller's code after `mutateAsync` runs, so a form that resets itself keeps its own busy flag (#144).
-- **Typed lint cases:** a typed lint case in `eslintRules.test.ts` must use a real file's path (the project service ignores made-up ones) (#148).
+- **TanStack Query under fake timers:** a query's result reaches React through a `setTimeout(0)` set after the fetch settles, which runs only on a later millisecond (`useHealth.test.ts`'s `advance` steps 1 ms past). `useMutation`'s `isPending` clears before the caller's code after `mutateAsync` runs, so a form that resets itself keeps its own busy flag.
+- **Typed lint cases:** a typed lint case in `eslintRules.test.ts` must use a real file's path (the project service ignores made-up ones).

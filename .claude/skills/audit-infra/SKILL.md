@@ -179,9 +179,10 @@ Files: `.github/workflows/`, `.github/dependabot.yml`, `backend/lock_deps.sh`,
 - Actions pinned by SHA, least `permissions:`, `persist-credentials: false`,
   timeouts, no untrusted input interpolated into `run:`?
 - Does every check CLAUDE.md says CI runs actually run? Is anything run twice?
-- Read the latest runs (`gh run list --branch main --limit 20`, which also
-  shows GitHub-managed workflows such as Dependabot and code scanning). Any
-  red, flaky (failed then passed on retry), or slow jobs?
+- Read the latest runs (`gh run list --limit 20`, which also shows
+  GitHub-managed workflows such as Dependabot and code scanning; CI runs on
+  pull requests, not on `main`, RULES.md). Any red, flaky (failed then
+  passed on retry), or slow jobs?
 - Open Dependabot PRs (`gh pr list --author app/dependabot`): does any of them
   propose a version the project should not take (an end-of-life or
   odd-numbered Node, a major the tools don't support)? If so, the fix is an

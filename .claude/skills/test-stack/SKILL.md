@@ -10,7 +10,7 @@ The plain commands are in `.claude/rules/core.md`. Docker stacks run from the ma
 
 ## E2E
 
-- **Playwright reuses a running `app_test` stack**, which serves the build it was started with. After a code change, and after an interrupted run, take it down first, and again afterwards: `docker compose --env-file .env.test -f docker-compose.test.yml --profile e2e down`, from the repository root.
+- **Playwright reuses a running `app_test` stack**, which serves the build it was started with. After a code change, and after an interrupted run, take it down first, and again afterwards: `docker compose --env-file .env.test -f docker-compose.test.yml --profile e2e down -v`, from the repository root.
 - **Clean-up after a run:** remove the `app_test-*` images and `frontend/{coverage,test-results,playwright-report}`. Leave `backend/htmlcov` (the developer's own) and the `app_dev` containers alone.
 
 ## A suite that fails without an obvious cause

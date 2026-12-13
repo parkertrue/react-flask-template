@@ -93,7 +93,7 @@ Audits are **read-only** with respect to the repository:
     so nothing listens on the network. Never use the bare project name
     `<prod>`. Tear it down with the same `-p <prod>_audit` and `-f` flags
     plus `down -v`.
-    Email and the breach check, as audit-recovery proved on 2026-11-09:
+    Email and the breach check:
     - **A mail sink the worker trusts.** Production refuses Mailpit's plain
       `smtp://` and the example's mail values, and the worker stops without
       valid ones. Make a throwaway CA and a leaf certificate for `mailsink`
@@ -181,26 +181,29 @@ Audits are **read-only** with respect to the repository:
 - Windows with Git Bash (POSIX syntax) and PowerShell; Docker Desktop.
 - Backend tools: `source backend/.venv/Scripts/activate` (or `.venv/bin/activate`
   on Linux/macOS). Frontend: `npm` in `frontend/`.
-- CI runs on pushes to `main` and on pull requests: ruff (the backend and
+- CI runs on every pull request to `main` and on demand, never on a push to
+  `main` (`.claude/rules/ci.md`): ruff (the backend and
   `.github/scripts`), ESLint, mypy and tsc (each with a planted case per
   rule), both unit suites with coverage, the same again after
   `remove_examples.py` (the Scaffold job), compose validation, the db init
   script check, zizmor, ShellCheck, a license, required-checks, toolchain-version,
   documented-build and whitespace check, hadolint and gixy-ng.
-  Integration, E2E, Platform smoke and Deploy smoke run on `main`, on pull
-  requests, and daily. Check the
+  Integration, E2E, Platform smoke and Deploy smoke run on pull requests, on
+  demand, and weekly on `main`. Check the
   `on:` blocks in `.github/workflows/` if in doubt. **Read CI results instead
-  of re-running them:** `gh run list --commit $(git rev-parse HEAD)` first,
-  then per workflow (`gh run list --branch main --workflow CI --limit 5`, and
-  the same for `"Integration & E2E"`; unfiltered lists fill up with Dependabot
-  and code-scanning runs), and `gh run view <id> --log-failed`. Playwright
+  of re-running them:** `gh run list --commit $(git rev-parse HEAD)` first.
+  A merge commit on `main` has no run of its own: read the merged pull
+  request's (`gh pr list --state merged --limit 5`, then `gh pr checks <n>`),
+  plus the weekly Integration & E2E run
+  (`gh run list --workflow "Integration & E2E" --event schedule --limit 3`),
+  and `gh run view <id> --log-failed`. Playwright
   retries twice in CI, so a flaky test passes silently: search the E2E job's
   log for `flaky`.
   CI results count only for the commit they ran on: on a branch with no run
   for HEAD, or with a dirty tree, diff it against `main`
   (`git diff --stat main...HEAD -- . ':!.claude' ':!*.md'`) and run locally
   what the changed files affect. If that diff is empty, `main`'s CI results
-  stand for this branch. If `gh` is
+  (its last merged pull request's) stand for this branch. If `gh` is
   unavailable, say so and run locally instead.
 - Scratch worktrees (`git worktree add <scratch>/<name> HEAD`) have no
   `backend/.venv` or `frontend/node_modules`. Backend: run the main tree's
