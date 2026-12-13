@@ -38,14 +38,22 @@ Start from the main checkout, not from inside another worktree.
 
 ## 5. The Docker checks, from the main checkout
 
-A worktree cannot run them, and git will not check out a branch a worktree holds, so the main checkout runs them on a detached copy of the branch:
-1. In the main checkout, `git status --short` must be clean: if it is not, those are the user's changes; ask, and never carry or commit them.
-2. Take down an E2E stack left from older code: `docker compose --env-file .env.test -f docker-compose.test.yml --profile e2e down -v`.
-3. `git checkout --detach issue/<N>-<slug>`, then `./ci-local.sh` (integration and E2E), with `--smoke` when the change touches compose, nginx, `deploy.sh` or the Dockerfiles (or whenever `CLAUDE.local.md` says to).
-4. `git checkout -` back to where the main checkout was, and take the E2E stack down again.
-5. When they pass, mark the PR ready (`gh pr ready <PR>`) and watch its CI (`gh pr checks <PR>`).
+A worktree cannot run them, and git will not check out a branch a worktree holds, so the main checkout runs them on a detached copy of the branch.
 
-If the user would rather run these themselves, hand back with exactly these commands.
+**Who runs them.** A session in a worktree made with `EnterWorktree` is refused any git command in the main checkout, so it hands back at once, without trying them first. One made with `git worktree add` may run the same steps itself, as may the user on request.
+
+**The hand-back:** one block, in this order, for Git Bash on Windows (the README's shell for every command; PowerShell's `bash` can start WSL instead) or a terminal on macOS and Linux. Take the main checkout's path from the first line of `git worktree list`, since a terminal can open in the worktree. Add `--smoke` to `./ci-local.sh` when the change touches compose, nginx, `deploy.sh` or the Dockerfiles, or when `CLAUDE.local.md` says to.
+
+```bash
+cd <main checkout> &&
+  test -z "$(git status --short)" &&
+  docker compose --env-file .env.test -f docker-compose.test.yml --profile e2e down -v &&
+  git checkout --detach issue/<N>-<slug> &&
+  { ./ci-local.sh; git checkout -; }
+docker compose --env-file .env.test -f docker-compose.test.yml --profile e2e down -v
+```
+
+The `&&` chain makes a pasted block stop at the first failure: a wrong path, or a main checkout with changes (`test -z`), runs nothing after it, and PowerShell 5.1 refuses every chained line (pasted whole or line by line). `git checkout -` runs only once the detach happened, whether `ci-local.sh` passes or fails, so a block that stopped early never moves the main checkout; the last line takes the E2E stack down either way. If the user reports that it stopped before `ci-local.sh`, ask what `git status --short` shows there: never carry or commit those changes. Once the user says the run is done, read `ci-local.sh`'s summary table from their terminal (`read_terminal`, or ask them to paste it): every job `pass`, `0 failed`. Then mark the PR ready (`gh pr ready <PR>`) and watch its CI (`gh pr checks <PR>`).
 
 ## 6. Merge, then clean up
 
