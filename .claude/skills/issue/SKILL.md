@@ -45,16 +45,15 @@ A worktree cannot run them, and git will not check out a branch a worktree holds
 **The hand-back:** one block, in this order, for Git Bash on Windows (the README's shell for every command; PowerShell's `bash` can start WSL instead) or a terminal on macOS and Linux. Take the main checkout's path from the first line of `git worktree list`, since a terminal can open in the worktree. Add `--smoke` to `./ci-local.sh` when the change touches compose, nginx, `deploy.sh` or the Dockerfiles, or when `CLAUDE.local.md` says to.
 
 ```bash
-cd <main checkout>
-git status --short      # must print nothing: else stop, those are the user's changes
-docker compose --env-file .env.test -f docker-compose.test.yml --profile e2e down -v
-git checkout --detach issue/<N>-<slug>
-./ci-local.sh           # integration and E2E too
-git checkout -
+cd <main checkout> &&
+  test -z "$(git status --short)" &&
+  docker compose --env-file .env.test -f docker-compose.test.yml --profile e2e down -v &&
+  git checkout --detach issue/<N>-<slug> &&
+  { ./ci-local.sh; git checkout -; }
 docker compose --env-file .env.test -f docker-compose.test.yml --profile e2e down -v
 ```
 
-If `git status --short` prints anything, never carry or commit those changes: ask the user. Once the user says the run is done, read `ci-local.sh`'s summary table from their terminal (`read_terminal`, or ask them to paste it): every job `pass`, `0 failed`. Then mark the PR ready (`gh pr ready <PR>`) and watch its CI (`gh pr checks <PR>`).
+The `&&` chain makes a pasted block stop at the first failure: a wrong path, or a main checkout with changes (`test -z`), runs nothing after it, and PowerShell 5.1 refuses every chained line (pasted whole or line by line). `git checkout -` runs only once the detach happened, whether `ci-local.sh` passes or fails, so a block that stopped early never moves the main checkout; the last line takes the E2E stack down either way. If the user reports that it stopped before `ci-local.sh`, ask what `git status --short` shows there: never carry or commit those changes. Once the user says the run is done, read `ci-local.sh`'s summary table from their terminal (`read_terminal`, or ask them to paste it): every job `pass`, `0 failed`. Then mark the PR ready (`gh pr ready <PR>`) and watch its CI (`gh pr checks <PR>`).
 
 ## 6. Merge, then clean up
 
