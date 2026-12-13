@@ -71,6 +71,13 @@ Read the open issues (`gh issue list`) before starting.
 
 Bring its State up to date before ending a session.
 
+What the repository gives Claude Code:
+- **Hooks** (`.claude/settings.json`, scripts in `.claude/hooks/`): each edited file is linted with `--fix` and what is left goes back to Claude; before a turn ends, the side with uncommitted changes is type-checked; and a command that touches production (`.env.prod`, `deploy.sh`, `docker compose` on the production file) asks first, even in auto mode. They use the tools `./dev-setup.sh` installs, and skip a checkout without them.
+- **Skills** in `.claude/skills/`: `/issue <N>` works one issue from spec to pull request in its own worktree; `add-feature` builds a feature in wiring order; `run-app` starts the dev stack and screenshots the pages; `mutation-check` and `test-stack` hold the recipes for proving tests and running the stacks; `/start-new-app` and `/take-template-fixes` walk the two sections at the end of this README; `/audit <tier>` runs the audits.
+- **Worktrees:** sessions working in parallel each get one under `.claude/worktrees/` (gitignored), and `.worktreeinclude` copies `CLAUDE.local.md`, `.claude/settings.local.json` and `nginx/certs/` into it.
+
+**One checkout runs the Docker stacks**, whether or not you use Claude Code: every checkout of the repository (the main one, a worktree, another clone) shares the Compose project names, ports and test subnet, so a stack started from a second one replaces the first one's containers. Run the stacks, integration tests and E2E from the main checkout, and `./ci-local.sh --quick` elsewhere (`.claude/rules/docker-stacks.md`).
+
 ### Every Day
 
 Run each in its own terminal:
@@ -202,6 +209,8 @@ The app is at `https://<SERVER_NAME>`. On a server, deploy with `deploy.sh` inst
 
 ## Starting a New App From This Template
 
+With Claude Code, `/start-new-app` walks these steps with you one at a time, with a check after each; this section stays the one copy of them.
+
 **What is example code.** Notes, a small CRUD feature that shows how a feature is wired end to end, and the API-status demo on the home page. Everything else is what every app keeps: auth, the account page and `/api/account`, `/api/health` (the Docker healthchecks and Playwright wait on it), the layout, forms and dialogs.
 
 **Where a feature plugs in:**
@@ -232,7 +241,7 @@ The template stays a remote, so its later fixes merge in like any branch ([Takin
 
 **Steps:**
 
-1. Rename the Compose projects (`name:` at the top of each compose file: `app_dev`, `app_test`, `app`) and the databases in `.env.dev`, `.env.test` and `.env.prod.example` (`appdb_dev`, `appdb_test`, `appdb`). Two apps built from this template then never share containers or volumes, and your dev and test stacks start with empty databases.
+1. Rename the Compose projects (`name:` at the top of each compose file: `app_dev`, `app_test`, `app`) and the databases in `.env.dev`, `.env.test` and `.env.prod.example` (`appdb_dev`, `appdb_test`, `appdb`). Two apps built from this template then never share containers or volumes, and your dev and test stacks start with empty databases. They still use the same host ports (3306, 6379, 1025 and 8025 for the dev services, 5000 and 5173 for the backend and Vite), so run one app's dev stack at a time, or give this app its own: the `ports:` in `docker-compose.dev.yml`, the URLs in `.env.dev`, and the port and proxy target in `frontend/vite.config.ts`.
 2. Replace notes with your first feature, in one of two ways:
    - **Rename it** into your feature, the quickest start when that feature is also short text items a user adds, edits and deletes: `backend/app/notes/`, `frontend/src/features/notes/` and their tests (`backend/tests/unit/notes/`, `backend/tests/integration/notes/`, `frontend/e2e/notes-crud.spec.ts`).
    - **Delete it**, and build your feature in the same shape: delete those folders and files. [`.claude/rules/feature-backend.md`](.claude/rules/feature-backend.md) and [`feature-frontend.md`](.claude/rules/feature-frontend.md) list every rule notes follows, written to hold without it.
@@ -250,12 +259,12 @@ The template stays a remote, so its later fixes merge in like any branch ([Takin
 
    Upgrade first: Alembic only writes a migration against an up-to-date database. In the generated file, keep only the `op.drop_table(...)` lines in `downgrade()`: MySQL will not drop an index that a foreign key uses, and dropping the table drops its indexes anyway. Then run `./run_tests.sh integration`, whose `test_migrations.py` checks that the migrations match the models and undo cleanly.
 5. Name the app, without using anyone else's trademark, in three places: `APP_NAME` in `frontend/src/appInfo.ts`, the `<title>` in `frontend/index.html`, and `APP_NAME` in `backend/app/config.py`, which the backend introduces itself by (a test checks that the three match, and that no other code or test writes the name). Describe it in `APP_TAGLINE` beside the name. Put the name in the sender of the emails the app sends: `EMAIL_FROM` in `.env.dev` and `.env.test`, and in your `.env.prod`. Replace the placeholder icon, `frontend/public/favicon.svg`.
-6. Rewrite this README, `docs/` (all but `docs/decisions/`, below), the `CLAUDE.md` files and `.claude/rules/` for your app, keeping `.claude/rules/feature-backend.md` and `feature-frontend.md` for your next features with their examples pointing at your own, and choose its license: replace `LICENSE` and the `license` field in `frontend/package.json`, then run `npm install` in `frontend/` so `package-lock.json` matches (the template is MIT-0, so your app owes it no notice). Delete `.claude/skills/audit-scaffold/`, which acts out these steps on the template, and remove it from `/audit`'s `periodic` tier and Docker order (`.claude/skills/audit/SKILL.md`); keep the other audits in `.claude/skills/` (they read the project names from the compose files and name notes only as an example), replacing `_audit-shared/RULES.md`'s priority 4, which is the template's alone, with your app's own top rule or dropping it, and removing the other references to `audit-scaffold` and the Scaffold job; or delete them. Open an issue in your app's repository for each item of `docs/deployment.md`'s "Before Going Live" that applies to it, and keep `docs/decisions/` as its accepted trade-offs, deleting the entries that no longer apply to it.
+6. Rewrite this README, `docs/` (all but `docs/decisions/`, below), the `CLAUDE.md` files and `.claude/rules/` for your app, keeping `.claude/rules/feature-backend.md` and `feature-frontend.md` for your next features with their examples pointing at your own, and choose its license: replace `LICENSE` and the `license` field in `frontend/package.json`, then run `npm install` in `frontend/` so `package-lock.json` matches (the template is MIT-0, so your app owes it no notice). Delete `.claude/skills/audit-scaffold/`, which acts out these steps on the template, and remove it from `/audit`'s `periodic` tier and Docker order (`.claude/skills/audit/SKILL.md`); keep the other audits in `.claude/skills/` (they read the project names from the compose files and name notes only as an example), replacing `_audit-shared/RULES.md`'s priority 4, which is the template's alone, with your app's own top rule or dropping it, and removing the other references to `audit-scaffold` and the Scaffold job; or delete them. Delete `.claude/skills/start-new-app/` too, which is for the template's clones only, and keep the rest of the Claude setup: `.claude/settings.json`, `.claude/hooks/` with `.github/scripts/check_claude_hooks.sh`, and the other skills. Each rule's `paths:` must still match files (`git ls-files '<glob>'`). Open an issue in your app's repository for each item of `docs/deployment.md`'s "Before Going Live" that applies to it, and keep `docs/decisions/` as its accepted trade-offs, deleting the entries that no longer apply to it.
 7. Write the legal pages and work through the "Before launch" list in [docs/personal-data.md](docs/personal-data.md).
 
 ### Taking Template Fixes
 
-The template keeps changing after you copy it, security fixes included. Check what is new about once a month, and merge soon any commit whose message starts with `fix:`:
+The template keeps changing after you copy it, security fixes included. Check what is new about once a month, and merge soon any commit whose message starts with `fix:` (with Claude Code, `/take-template-fixes` does this with you):
 
 ```bash
 git fetch template
@@ -266,8 +275,9 @@ git merge template/main
 
 Git finds the last template commit you have by itself. Conflicts come only where your app changed what the template changed too:
 
-- **A file you deleted** (the notes example, the API-status demo, `remove_examples.py`, `audit-scaffold`): `git rm` it.
+- **A file you deleted** (the notes example, the API-status demo, `remove_examples.py`, `audit-scaffold`, `start-new-app`): `git rm` it.
 - **A file you rewrote** (this README, `docs/`, the `CLAUDE.md` files and `.claude/rules/`, the audit skills): read what the template changed, `git log -p HEAD..template/main -- <file>`, and carry over what applies to your app.
+- **The Claude setup:** in `.claude/settings.json`, take the template's hooks and keep your own permissions (both allow and deny lists, merged). Take the template's `.claude/hooks/`, `.github/scripts/check_claude_hooks.sh` and the skills you did not change (`mutation-check`, `test-stack`, `issue`, `run-app`, `take-template-fixes`); where you changed one, carry the template's change into yours.
 - **The lock files** (`backend/requirements*.txt`, `frontend/package-lock.json`): keep yours (`git checkout --ours <file>`), then regenerate them, with `backend/lock_deps.sh` or `npm install` in `frontend/`, since they are never edited by hand.
 - **A migration from the template:** its `down_revision` may name one your app deleted (`0002_notes`). Give it your next `--rev-id` number, in its file name and `revision`, set its `down_revision` to your newest migration, then run `./run_tests.sh integration`.
 
