@@ -16,7 +16,7 @@ cffi==2.1.1
     # via cryptography
 click==8.5.0
     # via flask
-cryptography==50.0.2
+cryptography==51.0.1
     # via -r requirements.in
 deprecated==3.0.0
     # via limits
