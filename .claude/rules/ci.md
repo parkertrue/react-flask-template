@@ -2,12 +2,20 @@
 paths:
   - ".github/**"
   - "ci-local.sh"
+  - "deploy.sh"
 ---
 
 # CI
 
 - **Triggers:** `ci.yml` and `integration-e2e.yml` run on every pull request to `main` and on demand, never on a push to `main`, which the pull request's run already tested (docs/decisions/tooling-and-dependencies.md); `integration-e2e.yml` also runs weekly, to catch drift in base images.
-- **`./ci-local.sh` runs every job of both on this machine**, on the working tree as it is (`--quick` skips the Docker stacks, `--smoke` adds both smoke jobs), so changes are batched on a branch and pushed as one pull request once it passes. Since nothing runs after a merge, a pull request behind `main` gets `main` merged into it and passes `./ci-local.sh` before it is merged.
+- **`./ci-local.sh` runs every job of both on this machine**, on the working tree as it is (`--quick` skips the Docker stacks, `--smoke` adds both smoke jobs), so a change is checked before it is pushed. Since nothing runs after a merge, a pull request behind `main` gets `main` merged into it and passes `./ci-local.sh` before it is merged.
+- **The batch**, in a repository with a `next` branch (a private app; `CLAUDE.md`, "Pull requests"). Work merges into `next`, where no workflow runs; about every 3 pull requests `next` goes to `main`:
+  1. Merge `main` into `next` if it is behind (a security fix may have gone straight there).
+  2. In the main checkout, on `next`: `./ci-local.sh`, with `--smoke` when a file the Deploy smoke job looks for changed.
+  3. Open one pull request from `next` to `main`. Its description lists the pull requests in it and repeats each `Closes #N`.
+  4. Merge nothing into `next` while it is open: each push reruns every job. Fix a failure locally, pass the failed checks there, and push once.
+  5. Merge it with a merge commit, never a squash, and don't delete `next`. Then bring `next` level: `git fetch origin && git push origin origin/main:next`.
+- **Deploy smoke** takes about 9 of a full run's 27 billed minutes, so on a pull request its steps run only when a file listed in its "Look for deployment changes" step changed; weekly and on demand they always run. Add a file there when `smoke_deploy.py` or `deploy.sh` starts to depend on it.
 - Every job has a read-only token and a timeout, and actions are pinned to commit SHAs (zizmor checks the workflows).
 - README lists the status checks to require on `main`; `check_required_checks.py` fails when it differs from the workflows' job names, so add a new job to that sentence.
 - `check_versions.py` fails when the Python or Node version differs between the Dockerfiles, `lock_deps.sh` and the workflows' setup steps: Dependabot bumps neither, so change them together by hand.

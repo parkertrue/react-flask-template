@@ -10,7 +10,7 @@ Run in an app built from this template, with the template as the `template` remo
 
 ## 1. What is new
 
-`git fetch template`, then `git log --oneline main..template/main`. Show the user the list, marking every `fix:` commit (merge those soon) and anything touching auth, config or dependencies. Then, on a branch (`template-update`), `git merge template/main`.
+`git fetch template`, then `git log --oneline main..template/main`. Show the user the list, marking every `fix:` commit (merge those soon) and anything touching auth, config or dependencies. Then, on a branch (`template-update`, from `next` if `origin` has it), `git merge template/main`.
 
 ## 2. Conflicts, by kind
 
@@ -31,4 +31,4 @@ Never resolve a conflict by taking one side wholesale without reading the other.
 
 ## 4. The pull request
 
-Open one PR for the merge (a merge commit; never squash it, or the next merge finds no shared history). Its description lists the template commits taken, each conflict and how it was resolved, and what was verified. The merge waits for the user's approval.
+Open one PR for the merge, into `next` if `origin` has it (a merge commit; never squash it, or the next merge finds no shared history). Its description lists the template commits taken, each conflict and how it was resolved, and what was verified. The merge waits for the user's approval.

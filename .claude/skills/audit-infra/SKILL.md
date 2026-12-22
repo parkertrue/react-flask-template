@@ -110,7 +110,8 @@ Files: `deploy.sh`, `.github/scripts/smoke_deploy.py`, the Deploy smoke job
 in `.github/workflows/integration-e2e.yml`, `docs/deployment.md`
 ("Redeploying").
 - **Never run `deploy.sh` in the main working tree:** it checks out commits
-  in the clone it lives in. Read the latest Deploy smoke run instead; if it
+  in the clone it lives in. Read the latest Deploy smoke run instead (one whose
+  smoke step was skipped tested nothing: read the weekly one); if it
   is red or missing for HEAD, run `python .github/scripts/smoke_deploy.py`,
   which makes its own clone and project (`deploy_smoke`, ports 80 and 443).
 - Does the script do what CLAUDE.md and its header say: refuse a dirty

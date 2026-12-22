@@ -145,10 +145,20 @@ E2E needs a [certificate](#https-certificate). Locally, Playwright reuses an E2E
 
 ### Continuous Integration
 
-GitHub Actions runs lint, every test suite and config checks on each pull request to `main` and on demand (Actions > Run workflow), and the integration, E2E and smoke jobs weekly too, for drift in the base images. Nothing runs on a push to `main`: the pull request's run already tested that code. `./ci-local.sh` runs the same jobs on your machine, on the working tree as it is (`--quick` skips the Docker stacks; `--smoke` adds the Platform and Deploy smoke jobs, which need ports 80 and 443 free), so you can batch changes on a branch and push one pull request once it passes. Dependabot opens weekly update PRs; for security fixes as soon as an advisory is published, enable Dependabot alerts and security updates under Settings > Advanced Security, and turn off "Dismiss low impact alerts" under Dependabot rules.
+GitHub Actions runs lint, every test suite and config checks on each pull request to `main` and on demand (Actions > Run workflow), and the integration, E2E and smoke jobs weekly too, for drift in the base images. Nothing runs on a push to `main`: the pull request's run already tested that code. `./ci-local.sh` runs the same jobs on your machine, on the working tree as it is (`--quick` skips the Docker stacks; `--smoke` adds the Platform and Deploy smoke jobs, which need ports 80 and 443 free), so a pull request can be checked before it is pushed. On a pull request, Deploy smoke does its work only when a deployment file changed. Dependabot opens weekly update PRs; for security fixes as soon as an advisory is published, enable Dependabot alerts and security updates under Settings > Advanced Security, and turn off "Dismiss low impact alerts" under Dependabot rules.
 
 To stop a failing check from merging, require these status checks on `main` (Settings > Branches): Backend unit, Frontend unit, Scaffold, Compose files, Workflows, Dockerfiles, Nginx config, Backend integration, Platform smoke, Deploy smoke and Playwright E2E.
 Leave "Require branches to be up to date before merging" off: with it on, each merge sends every other open PR back for a rebase and a full CI run. Since nothing runs after a merge, merge a pull request that is behind `main` only once `main` is merged into it and it passes `./ci-local.sh` (or its rerun checks), so what two pull requests break together is caught before it lands.
+
+**Batching pull requests (private repositories).** GitHub's standard runners are free for a public repository, such as this template. A private one gets 2,000 minutes a month on the free plan, and each push to a pull request into `main` spends 20 to 27. So a private app gives its pull requests a `next` branch, where no CI runs, and about every 3 of them one pull request takes `next` to `main` and gets the full run ([the steps](.claude/rules/ci.md), "The batch"). To set it up, on a branch:
+
+```bash
+git push origin main:next
+# Dependabot: monthly, into next (security updates still go to main at once)
+sed -i 's/^    schedule:$/    target-branch: next\n    schedule:/; s/interval: weekly/interval: monthly/; s/^# Weekly/# Monthly/' .github/dependabot.yml
+```
+
+Commit the second and take it to `main` with the first batch: Dependabot reads its settings only there. Claude Code follows the batching rules once `next` exists (`CLAUDE.md`, "Pull requests").
 
 Open work is tracked as GitHub issues (`CLAUDE.md`, "Issues"). A new repository has only GitHub's default labels; create the ones the audits and the issues use:
 
@@ -235,7 +245,7 @@ git remote add origin <your new repository's URL>
 git push -u origin main
 ```
 
-The template stays a remote, so its later fixes merge in like any branch ([Taking Template Fixes](#taking-template-fixes)). GitHub's "Use this template" button makes a copy with no shared history, which can only take them by hand: use it only for a copy you will never update. Then set up the repository as [Continuous Integration](#continuous-integration) says: Dependabot alerts and security updates, and the required status checks.
+The template stays a remote, so its later fixes merge in like any branch ([Taking Template Fixes](#taking-template-fixes)). GitHub's "Use this template" button makes a copy with no shared history, which can only take them by hand: use it only for a copy you will never update. Then set up the repository as [Continuous Integration](#continuous-integration) says: Dependabot alerts and security updates, the required status checks and, if it is private, the `next` branch.
 
 **Before you start:** decide what the app does, who uses it and its first feature, and open a GitHub issue for each piece of work that comes out of it. The steps below replace notes with that first feature.
 
@@ -281,7 +291,7 @@ Git finds the last template commit you have by itself. Conflicts come only where
 - **The lock files** (`backend/requirements*.txt`, `frontend/package-lock.json`): keep yours (`git checkout --ours <file>`), then regenerate them, with `backend/lock_deps.sh` or `npm install` in `frontend/`, since they are never edited by hand.
 - **A migration from the template:** its `down_revision` may name one your app deleted (`0002_notes`). Give it your next `--rev-id` number, in its file name and `revision`, set its `down_revision` to your newest migration, then run `./run_tests.sh integration`.
 
-Then regenerate the API's types (`python export_schemas.py` from `backend/`, `npm run api-types` from `frontend/`), run lint and both unit suites, and open a pull request, so CI runs everything before the merge reaches `main`.
+Then regenerate the API's types (`python export_schemas.py` from `backend/`, `npm run api-types` from `frontend/`), run lint and both unit suites, and open a pull request (into `next`, if the app has one), so CI runs everything before it reaches `main`.
 
 ## License
 

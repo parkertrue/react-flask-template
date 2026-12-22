@@ -17,9 +17,11 @@ Works issue `$ARGUMENTS` end to end in a worktree of its own. With no number, li
 
 ## 2. A worktree of its own
 
+**The base** below is `next` if `origin` has that branch, else `main` (`CLAUDE.md`, "Pull requests").
+
 Start from the main checkout, not from inside another worktree.
-- `git fetch origin`, then make the worktree from an up-to-date `main`: Claude Code's own worktree support (`EnterWorktree` named `issue-<N>`) if the session has it, else `git worktree add .claude/worktrees/issue-<N> -b issue/<N>-<slug> origin/main`. The slug is a few words of the title.
-- Claude Code names its worktree's branch itself: rename it (`git branch -m issue/<N>-<slug>`) and check its base (`git log -1 --oneline` matches `origin/main`).
+- `git fetch origin`, then make the worktree from an up-to-date base: Claude Code's own worktree support (`EnterWorktree` named `issue-<N>`) if the session has it, else `git worktree add .claude/worktrees/issue-<N> -b issue/<N>-<slug> origin/<base>`. The slug is a few words of the title.
+- Claude Code names its worktree's branch itself: rename it (`git branch -m issue/<N>-<slug>`) and check its base (`git log -1 --oneline` matches `origin/<base>`; `git reset --hard origin/<base>` in the new, still empty worktree if not).
 - `.worktreeinclude` copies `CLAUDE.local.md`, `.claude/settings.local.json` and `nginx/certs/` into a worktree Claude Code makes; copy them by hand into one made with `git worktree add`.
 - Run `./dev-setup.sh` in it.
 - Start no Docker stack from it (`.claude/rules/docker-stacks.md`).
@@ -34,7 +36,7 @@ Start from the main checkout, not from inside another worktree.
 ## 4. Check and open a draft PR
 
 - `./ci-local.sh --quick` passes. Fix what fails; never skip a check or weaken a test to pass.
-- Commit (one commit per coherent change, message in the repository's `type(scope): summary` style), push, and open the PR as a draft (`gh pr create --draft`), since the Docker checks are still owed. Its description says what changed and why, how it was verified, and what was not, and ends with `Closes #<N>`.
+- Commit (one commit per coherent change, message in the repository's `type(scope): summary` style), push, and open the PR as a draft (`gh pr create --draft --base <base>`), since the Docker checks are still owed. Its description says what changed and why, how it was verified, and what was not, and ends with `Closes #<N>`.
 
 ## 5. The Docker checks, from the main checkout
 
@@ -53,10 +55,10 @@ cd <main checkout> &&
 docker compose --env-file .env.test -f docker-compose.test.yml --profile e2e down -v
 ```
 
-The `&&` chain makes a pasted block stop at the first failure: a wrong path, or a main checkout with changes (`test -z`), runs nothing after it, and PowerShell 5.1 refuses every chained line (pasted whole or line by line). `git checkout -` runs only once the detach happened, whether `ci-local.sh` passes or fails, so a block that stopped early never moves the main checkout; the last line takes the E2E stack down either way. If the user reports that it stopped before `ci-local.sh`, ask what `git status --short` shows there: never carry or commit those changes. Once the user says the run is done, read `ci-local.sh`'s summary table from their terminal (`read_terminal`, or ask them to paste it): every job `pass`, `0 failed`. Then mark the PR ready (`gh pr ready <PR>`) and watch its CI (`gh pr checks <PR>`).
+The `&&` chain makes a pasted block stop at the first failure: a wrong path, or a main checkout with changes (`test -z`), runs nothing after it, and PowerShell 5.1 refuses every chained line (pasted whole or line by line). `git checkout -` runs only once the detach happened, whether `ci-local.sh` passes or fails, so a block that stopped early never moves the main checkout; the last line takes the E2E stack down either way. If the user reports that it stopped before `ci-local.sh`, ask what `git status --short` shows there: never carry or commit those changes. Once the user says the run is done, read `ci-local.sh`'s summary table from their terminal (`read_terminal`, or ask them to paste it): every job `pass`, `0 failed`. Then mark the PR ready (`gh pr ready <PR>`) and watch its CI (`gh pr checks <PR>`); into `next` none runs, and GitHub's run comes with the batch (`.claude/rules/ci.md`).
 
 ## 6. Merge, then clean up
 
-- The merge waits for the user's approval. A PR behind `main` first gets `main` merged in, in the worktree, passes `--quick` there and step 5 again.
-- In this order: `gh pr merge <PR> --merge`; leave and remove the worktree (`ExitWorktree`, or `git worktree remove .claude/worktrees/issue-<N>`); delete the local branch, then the remote one (`git push origin --delete issue/<N>-<slug>`). `Closes #<N>` closes the issue on the merge.
+- The merge waits for the user's approval. A PR behind its base first gets the base merged in, in the worktree, passes `--quick` there and step 5 again.
+- In this order: `gh pr merge <PR> --merge`; leave and remove the worktree (`ExitWorktree`, or `git worktree remove .claude/worktrees/issue-<N>`); delete the local branch, then the remote one (`git push origin --delete issue/<N>-<slug>`). `Closes #<N>` closes the issue once it reaches `main`: on the merge, or with the batch.
 - Bring the main checkout up to date (`git pull --ff-only`) and, if the developer keeps a `CLAUDE.local.md`, its State.
