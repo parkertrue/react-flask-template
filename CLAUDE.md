@@ -22,7 +22,15 @@ These files state rules, reasons, pitfalls and the tests that enforce them, not 
 
 ## Issues
 
-Open work (bugs, features, audit findings, questions to settle) is a GitHub issue, read and written with `gh`. An issue's body is its spec: what, why, and how we will know it is done; for anything non-trivial, interview the user and write the body before work starts. Create, edit, comment on or close an issue only once the user approves. Before acting on one, decide with the user what to fix, what to record in `docs/decisions/` as a deliberate trade-off, and what to leave. A pull request closes its issue with `Closes #N` in its description. `/issue <N>` works one issue from spec to pull request in its own worktree. What every deployment does before real users arrive is a checklist, not issues: `docs/deployment.md`, "Before Going Live".
+Open work (bugs, features, audit findings, questions to settle) is a GitHub issue, read and written with `gh`. An issue's body is its spec: what, why, and how we will know it is done; for anything non-trivial, interview the user and write the body before work starts. Create, edit, comment on or close an issue only once the user approves. Before acting on one, decide with the user what to fix, what to record in `docs/decisions/` as a deliberate trade-off, and what to leave. A pull request closes its issue with `Closes #N` in its description; GitHub acts on it only for a merge into `main`, so a batch's description repeats each one. `/issue <N>` works one issue from spec to pull request in its own worktree. What every deployment does before real users arrive is a checklist, not issues: `docs/deployment.md`, "Before Going Live".
+
+## Pull requests
+
+This repository is public, so its Actions minutes are free: pull requests go to `main`, and CI runs on each. A private app built from it has 2,000 free minutes a month, shared by the account's private repositories, and every push to a pull request into `main` spends 20 to 27 of them. So **when `origin` has a `next` branch** (README, "Batching pull requests"):
+- **Branch from `next`, and open your pull request into `next`, never `main`.** No CI runs there: `./ci-local.sh --quick` passes before you push, and the description says which Docker checks are still owed. Merge once the user approves.
+- **About every 3 pull requests, one batch goes from `next` to `main`,** when the user asks or agrees: the full `./ci-local.sh` passes on `next` first (`--smoke` too when deployment files changed), on the machine with Docker, then one pull request gets the full GitHub run. The steps are in `.claude/rules/ci.md`, "The batch".
+- **Never push to GitHub to find out whether a check passes.** Fix a red batch on `next` locally, and push once.
+- Straight to `main` only: Dependabot's security fixes, and an urgent fix the user asks to send there.
 
 ## Audits
 

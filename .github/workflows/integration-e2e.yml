@@ -96,7 +96,10 @@ jobs:
   # deploy.sh on the runner, building each commit as a server does: good
   # deploys, a failed start rolled back, a failed migration, build or db
   # start that leaves the running app alone, its refusals, the images it
-  # keeps, and --latest as a timer runs it (.github/scripts/smoke_deploy.py)
+  # keeps, and --latest as a timer runs it (.github/scripts/smoke_deploy.py).
+  # The slowest job, so on a pull request it runs only when a file it depends
+  # on changed; the steps are skipped, not the job, so the check still reports.
+  # The weekly run and a run on demand always do it.
   deploy:
     name: Deploy smoke
     runs-on: ubuntu-latest
@@ -105,8 +108,27 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          # The merge commit and its parents, for the diff below
+          fetch-depth: 2
+
+      # HEAD is the pull request merged into main, HEAD^1 main itself. Anything
+      # but a clean "no difference" (a failed git included) runs the smoke.
+      - name: Look for deployment changes
+        id: changes
+        run: |
+          run=true
+          if [ "$GITHUB_EVENT_NAME" = pull_request ] && git diff --quiet HEAD^1 HEAD -- \
+            deploy.sh docker-compose.yml .env.prod.example .dockerignore db nginx \
+            backend/Dockerfile backend/.dockerignore backend/entrypoint.sh \
+            backend/wait_for_services.py backend/migrations/env.py backend/migrations/alembic.ini \
+            .github/scripts/smoke_deploy.py .github/workflows/integration-e2e.yml ':!*.md'; then
+            run=false
+            echo '::notice::No deployment file changed: the smoke is skipped (it runs weekly)'
+          fi
+          echo "run=$run" >> "$GITHUB_OUTPUT"
 
       - name: Generate self-signed certificates
+        if: steps.changes.outputs.run == 'true'
         run: |
           mkdir -p nginx/certs
           openssl req -x509 -nodes -days 1 -newkey rsa:2048 \
@@ -115,6 +137,7 @@ jobs:
             -subj "/CN=localhost"
 
       - name: Deploy, fail and roll back
+        if: steps.changes.outputs.run == 'true'
         run: python3 .github/scripts/smoke_deploy.py
 
   e2e:

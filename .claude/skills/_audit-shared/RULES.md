@@ -189,7 +189,9 @@ Audits are **read-only** with respect to the repository:
   script check, zizmor, ShellCheck, a license, required-checks, toolchain-version,
   documented-build and whitespace check, hadolint and gixy-ng.
   Integration, E2E, Platform smoke and Deploy smoke run on pull requests, on
-  demand, and weekly on `main`. Check the
+  demand, and weekly on `main`; on a pull request that changes no deployment
+  file, Deploy smoke passes without running. An app with a `next` branch runs
+  no CI on pull requests into it. Check the
   `on:` blocks in `.github/workflows/` if in doubt. **Read CI results instead
   of re-running them:** `gh run list --commit $(git rev-parse HEAD)` first.
   A merge commit on `main` has no run of its own: read the merged pull

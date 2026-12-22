@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # /start-new-app
 
-Run in the new app's clone, after README's "Your own repository" (the app's own GitHub repository as `origin`, the template as the `template` remote). README's "Starting a New App From This Template" is the one copy of the steps: read it now and follow it in order. This skill adds what README leaves to the developer, and a check after each step. Work on a branch and open one PR per step or two, so CI runs each.
+Run in the new app's clone, after README's "Your own repository" (the app's own GitHub repository as `origin`, the template as the `template` remote). README's "Starting a New App From This Template" is the one copy of the steps: read it now and follow it in order. This skill adds what README leaves to the developer, and a check after each step. If the repository is private, first set up its `next` branch (README, "Batching pull requests"). Work on a branch and open one PR per step or two, each passing `./ci-local.sh --quick`.
 
 ## Before step 1: what the app is
 

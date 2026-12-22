@@ -8,14 +8,29 @@ the template, whose Actions minutes ran out). A pull request cost about 25
 billable minutes (each job rounded up), the run on its merge as much again,
 and the nightly run about 16 a day. A pull request's run already tested the
 code its merge puts on `main`, as long as it was up to date, so that second
-run bought nothing, and base images rarely drift overnight. Changes are
-batched on one branch, checked with `./ci-local.sh` (the same jobs, on the
-working tree), and sent as one pull request; one behind `main` is brought up
-to date and passes `./ci-local.sh` before it is merged (README, "Continuous
+run bought nothing, and base images rarely drift overnight. A pull
+request behind `main` is brought up to date and passes `./ci-local.sh` (the
+same jobs, on the working tree) before it is merged (README, "Continuous
 Integration"). Apps made from the template inherit the triggers. Accepted:
 nothing checks `main` itself between weekly runs, and the deploy timer ships
 each merge unchecked. *Revisit when:* several people merge in parallel (then
 a merge queue), or Actions minutes stop being scarce.
+
+**A private app batches pull requests through `next`, which runs no CI; the
+template does not** (user, 2026-12-22). Batching was written down but left to
+memory, and the first app ran out of its 2,000 free minutes again: in 20 days
+18 pull requests were pushed 46 times at about 27 billable minutes each, and
+Dependabot's cost 430 more. An app with a `next` branch opens its pull
+requests there, and about every 3 of them one goes to `main` after a full
+`./ci-local.sh` (`.claude/rules/ci.md`, "The batch"); its Dependabot version
+updates come monthly, into `next`. The template is public, where standard
+runners are free, so it keeps CI on every pull request and weekly updates.
+Deploy smoke, a third of a run, is skipped in both on a pull request that
+changes no deployment file. Accepted: in an app, a break between two pull
+requests can show up only at the batch and `main` lags; in both, a deploy
+broken by a file the job does not look for waits for the weekly run. *Not
+chosen:* a self-hosted runner, which works only while its machine is on.
+*Revisit when:* private repositories' minutes stop being scarce.
 
 **Library choices kept on purpose.** Each was weighed against the
 alternative named; *Revisit when* is per item.
