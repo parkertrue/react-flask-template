@@ -32,7 +32,10 @@ Skip "Your own repository", which needs GitHub: the scratch worktree stands
 in for the clone. Check only that the commands it names are valid git.
 
 **Checkpoint after every step, before fixing anything:** run ruff, mypy,
-ESLint, `npm run typecheck` and both unit suites, and record the failure counts. Then fix what the step left
+ESLint, `npm run typecheck`, both unit suites and, with the step's changes staged
+(it reads the files git tracks), `check_claude_files.py`, and record the failure
+counts. After step 2 run `./ci-local.sh --quick` too: a trace of the Scaffold check
+that the step doesn't name fails there. Then fix what the step left
 broken. For each step, record:
 - whether every file, symbol and command it names exists,
 - the failures at its checkpoint, and what you had to do that the step does
@@ -99,7 +102,7 @@ the dev stack under the project name it was started with.
 - How many files did removing the example touch, and how many had to be
   edited rather than deleted? Every edit outside the feature's own folders is
   a coupling to question: could shared code avoid knowing about the example?
-- Which renames (`app`, `appdb`, `APP_NAME`, compose projects) were spread over
+- Which renames (compose projects, databases, `APP_NAME`) were spread over
   more places than the steps admit? Grep for the template's name and its
   slug across the backend, the env files (`EMAIL_FROM`) and the tests, not
   only the frontend (`appInfo.test.ts` guards the code and tests).
