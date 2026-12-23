@@ -20,7 +20,7 @@ const restrictImports = (...patterns) =>
   ({ 'no-restricted-imports': ['error', { patterns: [...patterns, NO_CLIMBING] }] })
 
 // The same holds for no-restricted-syntax. These apply to every file in
-// src/, and FORM_CONTROL to all but FormField's own folder.
+// src/, and FORM_CONTROL to all but the form fields' own folder.
 const NO_TEXT_AS_HTML = {
   selector: "JSXAttribute[name.name='dangerouslySetInnerHTML']",
   message: 'Render text, which React escapes. User markup must be sanitized first (backend/app/utils/CLAUDE.md).',
@@ -46,7 +46,7 @@ const NO_MOCKED_STORAGE = {
 }
 const FORM_CONTROL = {
   selector: 'JSXOpeningElement[name.name=/^(input|textarea|select)$/]',
-  message: 'Use FormField (src/components/forms) instead of a raw form control.',
+  message: 'Use FormField, TextAreaField or SelectField (src/components/forms) instead of a raw form control.',
 }
 const NO_NATIVE_VALIDATION = {
   selector: "JSXOpeningElement[name.name='form']:not(:has(JSXAttribute[name.name='noValidate']))",
@@ -218,8 +218,9 @@ export default defineConfig([
     rules: ALLOW_STORAGE,
   },
   {
-    // Fields go through FormField, which ties the label, hint and message to
-    // the input for screen readers. Only it renders a raw form control
+    // Fields go through FormField, TextAreaField or SelectField, which tie
+    // the label, hint and message to the control for screen readers. Only
+    // they render a raw form control
     files: ['src/components/forms/**'],
     rules: restrictSyntax(),
   },
@@ -308,7 +309,7 @@ export default defineConfig([
     },
   },
   {
-    // FormField's own tests keep its folder's raw form controls
+    // The form fields' own tests keep their folder's raw form controls
     files: ['src/components/forms/**/*.{test,spec}.{ts,tsx}'],
     rules: restrictSyntax(...NO_HEDGES, NO_CONDITIONAL_EXPECT),
   },

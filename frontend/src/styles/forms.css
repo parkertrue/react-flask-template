@@ -28,6 +28,23 @@
   font-size: 1rem;
 }
 
+/* As wide as the form, and never wider: a long option would otherwise
+   stretch the form to fit it (max-width does not stop that) */
+.form-textarea,
+.form-select {
+  width: 100%;
+}
+
+/* The browser's own gray would look read-only */
+.form-select {
+  background-color: var(--color-surface);
+}
+
+/* Dragged taller, never wider than its form */
+.form-textarea {
+  resize: vertical;
+}
+
 /* A checkbox, then its label, on one line; a long label wraps beside it */
 .form-check {
   display: flex;
@@ -48,8 +65,9 @@
 }
 
 /* Read-only (the link page's address, or any field while its form is
-   busy): muted like a busy button, so it doesn't look editable */
-.form-input[readonly] {
+   busy; a select, which has no readonly, is marked aria-readonly): muted like a busy button, so it doesn't look editable */
+.form-input[readonly],
+.form-input[aria-readonly='true'] {
   background-color: var(--color-surface-muted);
 }
 
