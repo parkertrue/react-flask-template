@@ -1,0 +1,80 @@
+name: Dependabot auto-merge
+
+# Turns on GitHub's auto-merge for Dependabot's small updates to main, so each
+# merges by itself once every required check passes. What it leaves for a
+# person, and why: docs/decisions/tooling-and-dependencies.md. The switch is
+# the repository setting "Allow auto-merge" (README, "Continuous Integration"):
+# with it off, this only says so.
+on:
+  pull_request:
+    branches: [main]
+
+permissions: {}
+
+# A newer push to the same pull request makes an in-flight run redundant.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  auto-merge:
+    name: Dependabot auto-merge
+    # The pull request's author, not github.actor, which is only whoever
+    # caused the latest event
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # The only write token in CI, so this job checks out and runs none of the
+    # pull request's code
+    permissions:
+      contents: write # merge
+      pull-requests: write # turn on auto-merge
+    steps:
+      # Fails unless Dependabot wrote and signed the pull request's first commit
+      - uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98 # v3.1.0
+        id: metadata
+
+      # Lists what may merge, so anything new waits for a person. An update of
+      # unknown size counts as large. Workflow files are left out because
+      # GitHub never lets this token merge a change to them.
+      - name: Decide
+        id: decide
+        env:
+          ECOSYSTEM: ${{ steps.metadata.outputs.package-ecosystem }}
+          UPDATES: ${{ steps.metadata.outputs.updated-dependencies-json }}
+        run: |
+          small=$(jq -r --arg ecosystem "$ECOSYSTEM" '
+            length > 0 and all(.[];
+              (.updateType | IN("version-update:semver-minor", "version-update:semver-patch"))
+              and (
+                ($ecosystem | IN("pip", "npm_and_yarn", "docker"))
+                or ($ecosystem == "docker_compose" and .dependencyName == "axllent/mailpit")
+              )
+            )' <<< "$UPDATES")
+          echo "small=$small" >> "$GITHUB_OUTPUT"
+          [ "$small" = true ] || echo '::notice::Not a small update that may merge by itself: merge it by hand'
+
+      # The API call, not `gh pr merge --auto`: that merges at once when
+      # nothing is required on main, while this call is refused.
+      - name: Turn on auto-merge
+        if: steps.decide.outputs.small == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+          REPO: ${{ github.event.repository.name }}
+          PULL_REQUEST: ${{ github.event.pull_request.node_id }}
+        run: |
+          # shellcheck disable=SC2016 # $owner and the like are GraphQL's
+          allowed=$(gh api graphql -f owner="$OWNER" -f repo="$REPO" --jq .data.repository.autoMergeAllowed -f query='
+            query($owner: String!, $repo: String!) {
+              repository(owner: $owner, name: $repo) { autoMergeAllowed }
+            }')
+          if [ "$allowed" != true ]; then
+            echo '::notice::"Allow auto-merge" is off in the repository settings: merge it by hand'
+            exit 0
+          fi
+          # shellcheck disable=SC2016
+          gh api graphql --silent -f id="$PULL_REQUEST" -f query='
+            mutation($id: ID!) {
+              enablePullRequestAutoMerge(input: {pullRequestId: $id, mergeMethod: MERGE}) { clientMutationId }
+            }'

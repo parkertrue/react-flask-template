@@ -32,6 +32,20 @@ broken by a file the job does not look for waits for the weekly run. *Not
 chosen:* a self-hosted runner, which works only while its machine is on.
 *Revisit when:* private repositories' minutes stop being scarce.
 
+**Dependabot's minor and patch updates merge without a person; the rest
+wait** (user, 2026-12-23, issue #256). A few arrive every week, and the
+7-day cooldown and the required checks already guard them; merging each by
+hand only left them waiting. Security fixes skip the cooldown and follow the
+same rule. Majors wait because they need reading, and the `db` and `redis`
+images because merging may deploy, and those need a dump or a paused deploy
+timer first. GitHub Actions updates wait because `GITHUB_TOKEN` can't merge a
+change to a workflow file. Accepted: two updates that each pass can merge
+without being tested together, since "up to date before merging" stays off
+and Dependabot rebases only on a conflict; the next pull request's run or
+the weekly one shows it. *Not chosen:* a personal access token or a GitHub
+App, which could merge the workflow files too, for a stored secret with write
+access. *Revisit when:* an auto-merged update breaks `main`.
+
 **Library choices kept on purpose.** Each was weighed against the
 alternative named; *Revisit when* is per item.
 - *axios, not a `fetch` wrapper.* The api client relies on its interceptors,
