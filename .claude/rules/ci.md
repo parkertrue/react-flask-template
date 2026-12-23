@@ -16,7 +16,8 @@ paths:
   4. Merge nothing into `next` while it is open: each push reruns every job. Fix a failure locally, pass the failed checks there, and push once.
   5. Merge it with a merge commit, never a squash, and don't delete `next`. Then bring `next` level: `git fetch origin && git push origin origin/main:next`.
 - **Deploy smoke** takes about 9 of a full run's 27 billed minutes, so on a pull request its steps run only when a file listed in its "Look for deployment changes" step changed; weekly and on demand they always run. Add a file there when `smoke_deploy.py` or `deploy.sh` starts to depend on it.
-- Every job has a read-only token and a timeout, and actions are pinned to commit SHAs (zizmor checks the workflows).
+- **Dependabot auto-merge** (`dependabot-auto-merge.yml`) is the one workflow with a write token, so it never checks out code. It lists the ecosystems and compose images that may merge by themselves: a new one waits for a person until it is added there. Its job is not a required check, so it is not in README's list.
+- Every other job has a read-only token, every job a timeout, and actions are pinned to commit SHAs (zizmor checks the workflows).
 - README lists the status checks to require on `main`; `check_required_checks.py` fails when it differs from the workflows' job names, so add a new job to that sentence.
 - `check_versions.py` fails when the Python or Node version differs between the Dockerfiles, `lock_deps.sh` and the workflows' setup steps: Dependabot bumps neither, so change them together by hand.
 - `check_build_pull.py` fails on a production build without `--pull` in README, any `CLAUDE.md`, `.claude/rules/` or `docs/`.
