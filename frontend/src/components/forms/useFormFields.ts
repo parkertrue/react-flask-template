@@ -8,7 +8,11 @@ type FieldErrors<V> = Partial<Record<keyof V, string | undefined>>
 // out, so { acceptTerms: false } holds a boolean, not the literal false.
 type FieldValues<V> = { [K in keyof V]: V[K] extends boolean ? boolean : string }
 
-// Values and validation messages for a form of FormFields, keyed by field id
+// The fields components/forms/ renders
+type FieldElement = HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+
+// Values and validation messages for a form of FormFields, TextAreaFields
+// and SelectFields, keyed by field id
 export function useFormFields<V extends Record<string, string | boolean>>(startingValues: V) {
   // V's own types are no wider than its fields'
   const initialValues = startingValues as FieldValues<V>
@@ -17,9 +21,11 @@ export function useFormFields<V extends Record<string, string | boolean>>(starti
 
   // Editing a field clears its message. A checkbox's value is whether it is
   // ticked.
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    const { name, type, value, checked } = e.target
-    setValues(prev => ({ ...prev, [name]: type === 'checkbox' ? checked : value }))
+  const handleChange = (e: ChangeEvent<FieldElement>) => {
+    const field = e.target
+    const { name } = field
+    const value = field instanceof HTMLInputElement && field.type === 'checkbox' ? field.checked : field.value
+    setValues(prev => ({ ...prev, [name]: value }))
     setErrors(prev => ({ ...prev, [name]: undefined }))
   }
 
@@ -30,8 +36,8 @@ export function useFormFields<V extends Record<string, string | boolean>>(starti
     // Rendered before focusing, so the message is there to be read
     flushSync(() => setErrors(fieldErrors))
     if (!firstInvalid) return true
-    // Every field is a FormField, whose id names its input
-    const field = form.elements.namedItem(firstInvalid) as HTMLInputElement
+    // Every field is one of components/forms/, whose id names its control
+    const field = form.elements.namedItem(firstInvalid) as FieldElement
     field.focus()
     return false
   }

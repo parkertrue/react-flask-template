@@ -8,14 +8,18 @@ disable-model-invocation: true
 
 Run in the new app's clone, after README's "Your own repository" (the app's own GitHub repository as `origin`, the template as the `template` remote). README's "Starting a New App From This Template" is the one copy of the steps: read it now and follow it in order. This skill adds what README leaves to the developer, and a check after each step. If the repository is private, first set up its `next` branch (README, "Batching pull requests"). Work on a branch and open one PR per step or two, each passing `./ci-local.sh --quick`.
 
+## Before step 1: a current clone
+
+`gh pr list --repo parkertrue/react-flask-template --author app/dependabot` lists nothing. If it lists any, ask the user to merge or close them on the template first, then bring the clone level (`git fetch template && git merge template/main`), or its own Dependabot opens the same updates again.
+
 ## Before step 1: what the app is
 
 Interview the user, one question at a time: what the app does, who uses it, and its first feature (the fields, actions and limits the `add-feature` skill's step 0 asks for). Write it down as the README's opening paragraph and propose a GitHub issue for each piece of work that comes out of it, opening each only once the user approves.
 
 ## Steps 1-5, with their checks
 
-- **1. Names:** after renaming, `docker compose --env-file .env.dev -f docker-compose.dev.yml config` and the test file's show the new project names, and `grep -rn "app_dev\|app_test\|appdb" --include=*.yml --include=.env.*` finds no leftover (`check_compose.py` runs in CI).
-- **2. Notes:** follow the `add-feature` skill for the first feature, whether renaming notes or building from scratch. When notes goes, `backend/app/notes/CLAUDE.md` goes with it. After deleting the Scaffold job, update README's list of required checks in the same change.
+- **1. Names:** after renaming, `docker compose --env-file .env.dev -f docker-compose.dev.yml config` and the test file's show the new project names, and README's `git grep` for the template's names prints nothing: it covers every tracked file but README, the Claude rules and skills included.
+- **2. Notes:** follow the `add-feature` skill for the first feature, whether renaming notes or building from scratch. When notes goes, `backend/app/notes/CLAUDE.md` goes with it. Remove the Scaffold check everywhere README lists, in one change. Then stage it (`git add -A`: `check_claude_files.py` reads the files git tracks, so an unstaged deletion still counts as there), and `python .github/scripts/check_claude_files.py` and `./ci-local.sh --quick` pass.
 - **3. API-status demo:** `npm run lint` and `npm run test:run` pass after it goes.
 - **4. Migration:** `./run_tests.sh integration` (its `test_migrations.py`) passes, from the main checkout.
 - **5. The name:** the test that compares the three `APP_NAME`s passes; the favicon is the app's own.

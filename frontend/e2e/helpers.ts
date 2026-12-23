@@ -1,4 +1,4 @@
-import { expect, request, type Locator, type Page, type Route, type test } from '@playwright/test'
+import { expect, request, type Frame, type JSHandle, type Locator, type Page, type Route, type test } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { createHmac, randomUUID } from 'crypto'
 import { readFileSync } from 'fs'
@@ -11,6 +11,7 @@ import config from '../playwright.config'
 declare global {
   interface Window {
     focusStops: WeakSet<Element>
+    lastFocusStop: Element | null
     cspViolations: string[]
   }
 }
@@ -369,15 +370,39 @@ export async function expectReflow(page: Page) {
 }
 
 /**
+ * Whether the focused element shows an outline. A focused <iframe> never
+ * does: the element focused inside it draws the ring, so look there, through
+ * frames within frames. Playwright reaches into a frame from another site,
+ * which the page's own scripts cannot.
+ */
+async function focusOutlined(page: Page) {
+  let frame: Frame | null = page.mainFrame()
+  let outlined = false
+  while (frame) {
+    const focused: JSHandle<Element | null> = await frame.evaluateHandle(() => document.activeElement)
+    outlined = await focused.evaluate(el => {
+      if (!el) return false
+      const { outlineStyle, outlineWidth } = getComputedStyle(el)
+      return outlineStyle !== 'none' && parseFloat(outlineWidth) > 0
+    })
+    frame = await focused.asElement()?.contentFrame() ?? null
+  }
+  return outlined
+}
+
+/**
  * WCAG 2.4.7 and 2.4.11: Tab round the whole page, stopCount stops; every
  * stop shows a focus outline and is not hidden under anything (the navbar, a
  * dialog). The count catches a walk, or a page, that silently got shorter.
+ * An <iframe> is one stop, however many its own page has (an embedded
+ * player's or map's may change any day), checked on the first focused in it.
  */
 export async function expectVisibleFocus(page: Page, stopCount: number) {
   // Stops are told apart by element, not by name: two links with the same
   // text (the navbar's and the footer's) are both checked
   await page.evaluate(() => {
     window.focusStops = new WeakSet()
+    window.lastFocusStop = null
   })
   const stops: { name: string; outlined: boolean; uncovered: boolean }[] = []
   let roundTrip = false
@@ -388,20 +413,22 @@ export async function expectVisibleFocus(page: Page, stopCount: number) {
     await page.keyboard.press('Tab')
     const stop = await page.evaluate(() => {
       const el = document.activeElement
+      const last = window.lastFocusStop
+      window.lastFocusStop = el
       if (!el || el === document.body) return 'outside'
+      // Tab moved on inside the frame, which the page sees as no move
+      if (el instanceof HTMLIFrameElement && el === last) return 'inside'
       if (window.focusStops.has(el)) return 'repeat'
       window.focusStops.add(el)
-      const { outlineStyle, outlineWidth } = getComputedStyle(el)
       const box = el.getBoundingClientRect()
       const hit = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
       return {
-        name: `${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute('aria-label') || el.id).trim()}"`,
-        outlined: outlineStyle !== 'none' && parseFloat(outlineWidth) > 0,
+        name: `${el.tagName.toLowerCase()} "${(el.textContent || el.getAttribute('aria-label') || el.getAttribute('title') || el.id).trim()}"`,
         uncovered: el === hit || el.contains(hit),
       }
     })
     roundTrip = stop === 'repeat'
-    if (typeof stop === 'object') stops.push(stop)
+    if (typeof stop === 'object') stops.push({ ...stop, outlined: await focusOutlined(page) })
   }
   expect(roundTrip, 'Tab went round the page within 200 presses').toBe(true)
   expect(stops.map(stop => stop.name), 'the page\'s Tab stops').toHaveLength(stopCount)
