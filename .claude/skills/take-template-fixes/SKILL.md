@@ -27,6 +27,7 @@ Never resolve a conflict by taking one side wholesale without reading the other.
 
 - The API's types: `python export_schemas.py` from `backend/`, `npm run api-types` from `frontend/`.
 - A lock file kept with `--ours`: regenerate it (`backend/lock_deps.sh`, or `npm install` in `frontend/`).
+- The template's own project and database names, which a merged rule or skill can bring back: `git grep -nwE 'app(_|db_)(dev|test|audit)|app[d]b' -- ':!README.md'` prints nothing.
 - `./ci-local.sh` from the main checkout (`.claude/rules/docker-stacks.md`), `--smoke` too when the merge touched compose, nginx, `deploy.sh` or the Dockerfiles.
 
 ## 4. The pull request
