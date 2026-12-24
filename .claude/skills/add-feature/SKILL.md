@@ -26,7 +26,7 @@ With the user, before any code: what a row holds and each field's limit, which a
 
 1. **Service and hook** in `frontend/src/features/<feature>/`: each body `satisfies` its generated type; a TanStack Query hook patching changes into the cache.
 2. **Validators** mirroring the backend's limits, tested with `backendConstant`; every error code the backend sends in `ERROR_CODES`.
-3. **Page and components:** fields through `FormField`, outcomes on one `role="status"` line, `ConfirmDialog` before anything that cannot be undone.
+3. **Page and components:** fields through `FormField`, `TextAreaField` or `SelectField`, outcomes on one `role="status"` line, `ConfirmDialog` before anything that cannot be undone.
 4. **Wiring points:** the route in `src/routes.tsx` (and `src/__tests__/routes.test.tsx`), the links in `Navbar.tsx` and `HomePage.tsx` and their tests, and `AFTER_LOGIN_PATH` if logging in should lead there.
 5. **Tests** in the feature's `__tests__/`, fixtures in `__tests__/fixtures.ts`; `npm run test:run` passes with the folder at 95%.
 

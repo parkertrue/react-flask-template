@@ -86,11 +86,11 @@ describe('import rules', () => {
 
 describe('code rules', () => {
   it.each([
-    // Form controls go through FormField, in .ts files as in .tsx
+    // Form controls go through components/forms/, in .ts files as in .tsx
     ['src/pages/x.tsx', 'export const X = () => <input />', 'no-restricted-syntax'],
     ['src/features/notes/x.tsx', 'export const X = () => <textarea />', 'no-restricted-syntax'],
     ['src/pages/__tests__/x.test.tsx', 'render(<select />)', 'no-restricted-syntax'],
-    // Markup rules hold everywhere, FormField's folder and tests included
+    // Markup rules hold everywhere, components/forms/ and tests included
     ['src/pages/x.tsx', 'export const X = () => <p dangerouslySetInnerHTML={{ __html: x }} />', 'no-restricted-syntax'],
     ['src/pages/x.tsx', 'export const X = () => <p data-testid="x" />', 'no-restricted-syntax'],
     ['src/pages/x.tsx', 'export const X = () => <button disabled />', 'no-restricted-syntax'],

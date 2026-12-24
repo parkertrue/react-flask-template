@@ -27,7 +27,7 @@ The one file a new app fills in: `APP_NAME` (the app's one name), `APP_TAGLINE`,
 
 ## Components
 
-- Form fields go through `components/forms/FormField` (lint refuses a raw `<input>`, `<textarea>` or `<select>` elsewhere).
+- Form fields go through `components/forms/`: `FormField` for an `<input>`, `TextAreaField` for text of several lines, `SelectField` for one choice from a list, all three with `useFormFields` (lint refuses a raw `<input>`, `<textarea>` or `<select>` elsewhere).
 - Ask with a dialog (`components/dialogs/`, on the native modal `<dialog>`) before anything that cannot be undone: `ConfirmDialog` for a yes/no question, `FormDialog` when the answer needs a field (a password), red only with `danger`.
 - `utils/download.ts` saves data already fetched as a file, since a request that needs the access token cannot be a plain link. A feature keeps its own validators.
 
