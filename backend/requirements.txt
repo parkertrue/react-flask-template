@@ -79,7 +79,7 @@ pyjwt==2.15.1
     #   flask-jwt-extended
 pymysql==1.2.4
     # via -r requirements.in
-redis==8.2.0
+redis==8.2.1
     # via -r requirements.in
 sqlalchemy==2.1.10
     # via
