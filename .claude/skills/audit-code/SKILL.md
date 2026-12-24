@@ -105,7 +105,7 @@ Check names and patterns against CLAUDE.md's conventions and against each other:
   where code says register, CLAUDE.md).
 - The same job done the same way everywhere: error responses through
   `error_response`, backend calls through a service module, forms through
-  `FormField`, imports through `@/`, React or React Router built-ins instead of
+  `components/forms/`, imports through `@/`, React or React Router built-ins instead of
   hand-written equivalents. One file doing it differently is a finding.
 - Import direction rules (shared code never imports a feature or page;
   features never import each other). ESLint enforces part of this; check what
