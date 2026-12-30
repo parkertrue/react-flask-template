@@ -93,7 +93,7 @@ jinja2==3.1.6
     # via
     #   -c requirements.txt
     #   flask
-librt==0.16.0
+librt==0.17.0
     # via mypy
 limits==5.8.0
     # via
@@ -110,10 +110,12 @@ markupsafe==3.0.4
     #   jinja2
     #   mako
     #   werkzeug
-mypy==2.4.1
+mypy==2.5.0
     # via -r requirements-dev.in
-mypy-extensions==1.1.0
-    # via mypy
+mypy-extensions==1.2.0
+    # via
+    #   librt
+    #   mypy
 ordered-set==4.1.0
     # via
     #   -c requirements.txt
@@ -165,7 +167,7 @@ redis==8.2.1
     # via
     #   -c requirements.txt
     #   -r requirements.in
-ruff==0.17.7
+ruff==0.17.8
     # via -r requirements-dev.in
 sqlalchemy==2.1.10
     # via
