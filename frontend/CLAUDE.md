@@ -31,6 +31,10 @@ The one file a new app fills in: `APP_NAME` (the app's one name), `APP_TAGLINE`,
 - Ask with a dialog (`components/dialogs/`, on the native modal `<dialog>`) before anything that cannot be undone: `ConfirmDialog` for a yes/no question, `FormDialog` when the answer needs a field (a password), red only with `danger`.
 - `utils/download.ts` saves data already fetched as a file, since a request that needs the access token cannot be a plain link. A feature keeps its own validators.
 
+## Phone and desktop
+
+Every change to what a page shows is designed for both a phone and a desktop, even when the request names neither or only one. Before calling it done, look at the changed page at both of `/run-app`'s widths, and report how each looks; if the app cannot run here, say the look is unchecked. `expectReflow` proves only that nothing scrolls sideways at 320px, not that a layout reads well on a phone or fills a desktop.
+
 ## Styles
 
 - `styles/tokens.css` holds the app's only colors: `stylesheets.test.ts` fails on a color written anywhere else, an unused token or an undefined one. Every pairing meets WCAG AA contrast; add a row to `tokens.test.ts` for a new pairing.
