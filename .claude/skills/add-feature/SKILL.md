@@ -39,5 +39,6 @@ With the user, before any code: what a row holds and each field's limit, which a
 ## 4. Before calling it done
 
 - `/mutation-check` the new tests.
+- `/run-app` on the new page: it looks right at the phone and the desktop width (`frontend/CLAUDE.md`, "Phone and desktop").
 - `./ci-local.sh --quick` in a worktree, `./ci-local.sh` (integration and E2E) in the main checkout.
 - Open the PR with what was verified and what was not.
